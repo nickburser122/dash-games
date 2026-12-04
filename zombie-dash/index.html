@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#160a3a">
+<meta name="description" content="Zombie Dash is a one-button endless runner for little kids. A cute zombie girl runs through a dusk city and turns everyone she touches into zombies. No shooting, no game over.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zombie Dash">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Zombie Dash">
+<meta property="og:description" content="A one-button endless runner for little kids. Grow a zombie horde, no shooting, no game over.">
+<title>Zombie Dash</title>
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:Fredoka;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/fredoka-700.woff2) format('woff2')}
+html,body{margin:0;height:100%;overflow:hidden;background:#160a3a;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+canvas{display:block;width:100vw;height:100vh;height:100dvh;cursor:pointer}
+#snd,#pau{position:fixed;z-index:2;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:52px;height:52px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .15s,background .15s,color .15s}
+#snd:active,#pau:active{transform:scale(.88)}
+#snd svg,#pau svg{width:26px;height:26px}
+#pau{right:calc(max(14px,env(safe-area-inset-right)) + 64px)}
+#pau .b,.paused #pau .a{display:none}
+.paused #pau .b{display:block}
+#snd .x{display:none}
+#snd.off{background:rgba(255,255,255,.08);color:rgba(255,255,255,.55)}
+#snd.off .w{display:none}
+#snd.off .x{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Zombie Dash game. Tap or press space to jump."></canvas>
+<button id="pau" type="button" aria-label="Pause game"><svg viewBox="0 0 24 24" fill="currentColor"><path class="a" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="b" d="M8 5v14l11-7z"/></svg></button>
+<button id="snd" type="button" aria-label="Toggle sound">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+<path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>
+<path class="x" d="M17 9l5 6M22 9l-5 6"/>
+</svg>
+</button>
+<noscript><div style="position:fixed;inset:0;display:grid;place-items:center;padding:24px;box-sizing:border-box;text-align:center;color:#fff;font:700 22px system-ui,sans-serif">Zombie Dash needs JavaScript to run.</div></noscript>
+<script src="js/dash.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

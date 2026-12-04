@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Robo Rush</title>
+<meta name="theme-color" content="#080a1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Robo Rush">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:"Press Start 2P";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/press-start-2p.woff2) format('woff2')}
+html,body{margin:0;height:100%;background:#080a1c;overflow:hidden;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#sl{position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(transparent 62%,rgba(0,0,0,.2) 62%);background-size:100% 4px}
+#tools{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));display:flex;gap:4px}
+#tools button,#tools a{width:38px;height:38px;border:3px solid #0a0c1c;background:#454d60;box-shadow:inset 2px 2px 0 #7d8597,inset -2px -2px 0 #262b3a;color:#ffd23f;font:bold 17px monospace;cursor:pointer;padding:0;touch-action:manipulation;box-sizing:border-box;display:grid;place-items:center;text-decoration:none}
+#tools button:focus-visible,#tools a:focus-visible{outline:2px solid #7df9ff;outline-offset:1px}
+#tools [hidden]{display:none}
+#m.off{color:#fff}
+@media(pointer:coarse){#tools button,#tools a{width:44px;height:44px}}
+</style>
+</head>
+<body>
+<canvas id="g" aria-label="Robo Rush. W, Up or Space to jump; A or Left to slash; S or Down to fire; D or Right to dash; Escape to pause.">Robo Rush needs a browser with canvas support.</canvas>
+<div id="sl" aria-hidden="true"></div>
+<div id="tools">
+<a id="home" href="../" target="dash-hub" aria-label="Open the menu in its own tab" title="Menu">⌂</a>
+<button id="pause" type="button" aria-label="Pause game" title="Pause (Esc)" hidden>Ⅱ</button>
+<button id="m" type="button" aria-label="Mute sound" aria-pressed="false" title="Mute (M)">♪</button>
+</div>
+<script>if(location.protocol==='file:')document.getElementById('home').href='../index.html';</script>
+<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script>
+<script src="js/backdrop.js"></script>
+<script src="js/dash.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Zombie Dash smoke test</title></head>
+<body style="margin:0;display:flex;background:#000">
+<canvas id="a" style="width:640px;height:800px"></canvas><canvas id="b" style="width:640px;height:800px"></canvas>
+<script>
+let cb=null;
+window.requestAnimationFrame=f=>{cb=f;return 1};
+const grad={addColorStop(){}};
+const ctx=new Proxy({},{get:(o,k)=>k==='createLinearGradient'||k==='createRadialGradient'?()=>grad:k in o?o[k]:()=>{},set:(o,k,v)=>{o[k]=v;return true}});
+const mock=()=>({width:1,height:1,getContext:()=>ctx});
+const dc=document.createElement.bind(document);
+document.createElement=n=>n==='canvas'?mock():dc(n);
+</script>
+<script src="js/game.js"></script>
+<script>
+function run(w,h,taps,frames){
+  const log={};
+  const game=ZombieDash.createGame(mock(),{sfx:s=>{log[s]=(log[s]||0)+1},state(){},warm(){},flush(){}});
+  game.resize(w,h,1);game.setRunning(true);
+  let now=1000;
+  for(let i=0;i<frames;i++){
+    now+=16+(i%7);
+    if(i>60&&Math.random()<taps)game.press();
+    if(i%900===450)game.resize(h,w,1.5);
+    if(i%1500===700){game.setRunning(false);cb(now);game.setRunning(true)}
+    const f=cb;cb=null;
+    if(!f)throw new Error('loop stopped at frame '+i);
+    f(now);
+  }
+  return Object.keys(log).map(k=>k+':'+log[k]).join(' ');
+}
+try{
+  console.log('SMOKE OK idle',run(900,700,0,4000));
+  console.log('SMOKE OK taps',run(400,800,.04,9000));
+  console.log('SMOKE OK mash',run(1400,700,.3,5000));
+  document.createElement=dc;
+  const shot=(id,stop,extra,every,skip)=>{
+    let n=-1,now=1000,sk=skip||0;
+    const game=ZombieDash.createGame(document.getElementById(id),{sfx:s=>{if(s===stop&&n<0&&sk--<=0)n=extra},state(){},warm(){},flush(){}});
+    game.resize(640,800,1);game.setRunning(true);
+    for(let i=0;i<40000&&n!==0;i++){now+=17;if(i===61||(every&&i>61&&i%every===0))game.press();if(n>0)n--;const f=cb;cb=null;f(now)}
+    game.setRunning(false);
+    console.log('SHOT',id,stop,n===0?'reached':'not reached');
+  };
+  shot('a','climb',22,31);shot('b','gang',34,0);
+}catch(e){console.error('SMOKE FAIL',e&&e.stack||e)}
+</script>
+</body>
+</html>
