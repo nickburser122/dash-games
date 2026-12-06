@@ -1,4 +1,4 @@
-const PREFIX='hub-',CACHE=PREFIX+'v6';
+const PREFIX='hub-',CACHE=PREFIX+'v7';
 const ASSETS=['./','index.html','manifest.webmanifest','fonts/fredoka-700.woff2','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 const OWN=new Set(ASSETS.map(a=>new URL(a,self.registration.scope).pathname));
 const fresh=r=>fetch(r,{cache:'no-cache'}).then(res=>{
@@ -14,11 +14,11 @@ self.addEventListener('activate',e=>{
 self.addEventListener('fetch',e=>{
   const r=e.request,u=new URL(r.url);
   if(r.method!=='GET'||u.origin!==self.location.origin||!OWN.has(u.pathname))return;
-  const wait=new Promise((_,no)=>setTimeout(no,4000));
   e.respondWith(
-    Promise.race([fresh(r),wait]).catch(()=>
-      caches.open(CACHE).then(c=>c.match(r,{ignoreSearch:true}))
-        .then(m=>m||fresh(r))
-    )
+    caches.open(CACHE).then(c=>c.match(r,{ignoreSearch:true}).then(m=>{
+      const net=fresh(r).catch(()=>null);
+      if(m)return m;
+      return net.then(res=>res&&res.ok?res:c.match('index.html'));
+    }))
   );
 });

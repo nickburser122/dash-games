@@ -1,6 +1,6 @@
 # Dash Games
 
-Six small browser games made for children aged 4 to 6. They are demos, not finished products. They were tuned by reading code and running scripted tests, not by watching children play.
+Seven small browser games made for children aged 4 to 6. They are demos, not finished products. They were tuned by reading code and running scripted tests, not by watching children play.
 
 | Game | What it does, and what it does not | Network / install |
 | --- | --- | --- |
@@ -10,10 +10,11 @@ Six small browser games made for children aged 4 to 6. They are demos, not finis
 | [Rosie Run](rosie-run/) | Pixel-art auto-runner. You jump, slide and shoot through three locations and escape chases. It has a game over screen and keeps a best score, which is also what a progress file holds. | No external requests. Installable (PWA); works offline after the first visit. |
 | [Munch Party](munch-party/) | Five two-button mini games, pink team against blue team, against the computer or two players on one keyboard, one by one or as a Party Cup. Has a real pause. Saves the score and round of a match in progress. | No external requests. Installable (PWA); works offline after the first visit. |
 | [Vampy Dash](vampy-dash/) | One-button endless vampire runner with six motion modes (run, roll, fall, fly, chase, mist), a chasing mob, power-ups and synthesised music. There is no fail screen; crashing only costs the score. Keeps a best score, which is also what a progress file holds, plus the sound setting. | No external requests. Installable (PWA); works offline after the first visit. |
+| [Sister Dash](sister-dash/) | Fast SVG endless runner with three sisters sharing one run (Flutter double-jumps and hovers, Mighty smashes and throws, Zippy tackles and slides). Smashing quickly builds a combo. No game over: empty hearts knock the sister down, then the run goes on. Keeps the best coin count, which is also what a progress file holds, plus the sound setting. | No external requests. Installable (PWA); works offline after the first visit. |
 
 `index.html` at the root is a hub with one illustrated button per game. Each folder has its own README.
 
-Hub look and feel: six arched cards with inline SVG art, no images and no libraries. The background has slowly drifting colour glows and twinkling stars, the title sways slightly, and each card bobs on its own delay. On devices with a mouse a card lifts and glows on hover; on every device it presses down when tapped. Animation is plain CSS (transform and opacity only) and is switched off when the system asks for reduced motion. The layout is six across on wide screens and two columns with the sixth card centred in portrait.
+Hub look and feel: arched cards with inline SVG art, no images and no libraries. The background has slowly drifting colour glows and twinkling stars, the title sways slightly, and each card bobs on its own delay. On devices with a mouse a card lifts and glows on hover; on every device it presses down when tapped. Animation is plain CSS (transform and opacity only) and is switched off when the system asks for reduced motion. The layout wraps: cards keep a readable size (four per row at most on wide screens) and the grid flows onto more rows as games are added, with a gentle staggered wave inside each row; in portrait it is two columns with a lone last card centred.
 
 ## Hub, tabs and pause
 
@@ -31,7 +32,7 @@ The hub and the games live in separate tabs, so leaving a game does not end it.
 
 ## Progress
 
-Each game keeps a small progress record in `localStorage` under `dash:<id>` (`zombie`, `robo`, `princess`, `rosie`, `munch`, `vampy`) and writes it when you pause, when the tab is hidden or closed, when you press the house button, and every 8 s while you play. It is a checkpoint, not a copy of the running frame.
+Each game keeps a small progress record in `localStorage` under `dash:<id>` (`zombie`, `robo`, `princess`, `rosie`, `munch`, `vampy`, `sister`) and writes it when you pause, when the tab is hidden or closed, when you press the house button, and every 8 s while you play. It is a checkpoint, not a copy of the running frame.
 
 | Game | What the record holds | After a reload |
 | --- | --- | --- |
@@ -41,9 +42,10 @@ Each game keeps a small progress record in `localStorage` under `dash:<id>` (`zo
 | Rosie Run | best score | The existing `rosieBest` is the source; a loaded value only ever raises it |
 | Munch Party | game, players, round, score, Party Cup standings | Opens paused on a fresh kickoff of the same game with the same score. Cleared when the match ends or you leave to the menu |
 | Vampy Dash | best score | The existing `vampBest` is the source; a loaded value only ever raises it |
+| Sister Dash | best coin count, sound setting | The old `sd-best` / `sd-snd` keys are migrated once into the record; a loaded best only ever raises it |
 
-- Pause panel, Save: downloads `<id>-progress.json`. Load: reads such a file, ignores anything else, clamps the numbers and applies it. New (Zombie Dash, Vampy Dash, Princess Dash, Munch Party; two taps): deletes the record and reloads the game.
-- Hub, round button at the bottom right: lists which games have progress, saves all of them into `dash-games-progress.json` and loads such a file. Only the six known game ids are read. A game tab that is open applies a loaded file at once and pauses.
+- Pause panel, Save: downloads `<id>-progress.json`. Load: reads such a file, ignores anything else, clamps the numbers and applies it. New (Zombie Dash, Vampy Dash, Princess Dash, Munch Party, Sister Dash; two taps): deletes the record and reloads the game.
+- Hub, round button at the bottom right: lists which games have progress, saves all of them into `dash-games-progress.json` and loads such a file. Only the seven known game ids are read. A game tab that is open applies a loaded file at once and pauses.
 - Files are JSON, up to 64 KB, with `app: "dash-games"`, `v: 1` and a `saves` object per game id. They are plain text and can be edited by hand.
 - Records live in one browser profile on one origin. Nothing is sent anywhere. Clearing site data removes them; the file is the backup.
 - Two tabs of the same game both write to the same record; the last write wins. The hub avoids opening a second copy, but a game opened from a bookmark can still be a second copy.
@@ -52,23 +54,23 @@ Each game keeps a small progress record in `localStorage` under `dash:<id>` (`zo
 
 ```
 index.html  sw.js  manifest.webmanifest  fonts/  icons/    hub
-zombie-dash/  robot-dash/  princess-dash/  rosie-run/  munch-party/  vampy-dash/   one game each
+zombie-dash/  robot-dash/  princess-dash/  rosie-run/  munch-party/  vampy-dash/  sister-dash/   one game each
 vercel.json  .vercelignore
 ```
 
 ## Independence
 
 - Plain static files. No build step, no framework, no shared code, no libraries.
-- A game loads only files from its own folder. Fonts, and `js/dash.js`, are duplicated per folder on purpose. The six `dash.js` copies are identical; if you change one, copy it to the other five.
-- Each game has its own service worker, scoped to its folder, and its own cache prefix: `hub-`, `zd-`, `rr-`, `pd-`, `rosie-`, `munch-`, `vd-`. A worker only deletes its own caches.
+- A game loads only files from its own folder. Fonts, and `js/dash.js`, are duplicated per folder on purpose. The seven `dash.js` copies are identical; if you change one, copy it to the other six.
+- Each game has its own service worker, scoped to its folder, and its own cache prefix: `hub-`, `zd-`, `rr-`, `pd-`, `rosie-`, `munch-`, `vd-`, `sd-`. A worker only deletes its own caches.
 - `localStorage` keys are prefixed per game: `zd_mute`, `vd_mute`, `roborush_best`, `rosieBest`, `vampBest`, and `dash:<id>` for progress (see Progress).
 - Games and hub share one origin, so keep any new keys prefixed.
 
 ## Offline
 
-- No external requests: no CDN, no Google Fonts, no analytics. Fredoka Bold (hub, Zombie Dash, Princess Dash, Vampy Dash buttons), Press Start 2P (Robo Rush) and Creepster (Vampy Dash) are bundled with their SIL OFL licenses in each `fonts/`. Rosie Run and Munch Party draw all of their text with built-in pixel fonts, so they need no font file.
+- No external requests: no CDN, no Google Fonts, no analytics. Fredoka Bold (hub, Zombie Dash, Princess Dash, Vampy Dash buttons), Press Start 2P (Robo Rush), Creepster (Vampy Dash) and Bungee (Sister Dash) are bundled with their SIL OFL licenses in each `fonts/`. Rosie Run and Munch Party draw all of their text with built-in pixel fonts, so they need no font file.
 - Each game, and the hub, caches itself on its first online visit. A game never opened online is not available offline.
-- Service workers are network-first with a 4 s timeout, so updates arrive on the next online load.
+- The hub and Sister Dash service workers serve same-origin assets from the cache first and revalidate in the background, so repeat visits paint at once and updates land on the next load. The other games are network-first with a 4 s timeout, so updates arrive on the next online load.
 - They register only on http(s). Opened from `file://` the games still run, without caching.
 - Safari can clear site data after a while without use. Adding the game to the Home Screen helps.
 
