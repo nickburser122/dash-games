@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bench</title>
+<link rel="stylesheet" href="css/style.css">
+<style>.nogpu #game,.nogpu #glow,.nogpu #grit,.nogpu #game .lyr{will-change:auto!important}</style>
+</head>
+<body>
+<main id="stage" class="title">
+  <svg id="game" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+  <div id="grit"></div>
+  <header id="hud">
+    <div id="hearts"></div>
+    <div id="side"><button id="pause">II</button><button id="mute">♪</button><div id="score"></div></div>
+  </header>
+  <nav id="pick"></nav>
+  <div id="pads"><button id="act" class="pad"></button><button id="jump" class="pad"></button></div>
+  <section id="title"><h1><span>Sister</span><span>Dash!</span></h1><p id="bestline"></p><button id="play" class="pad"></button></section>
+</main>
+<script>
+window.AUTOPLAY=true;
+document.documentElement.className='nogpu';
+(function(){var l=0,t0=0,A={n:0,s:0,mx:0,j:0},B={n:0,s:0,mx:0,j:0},sw=false;
+function f(t){if(!t0)t0=t;var e=t-t0;if(l){var d=t-l,o=e>3000&&e<14000?A:e>16000&&e<27000?B:null;if(o){o.n++;o.s+=d;if(d>o.mx)o.mx=d;if(d>25)o.j++}}
+if(!sw&&e>14000){sw=true;document.documentElement.className=''}
+l=t;requestAnimationFrame(f)}
+requestAnimationFrame(f);
+window.addEventListener('error',function(e){console.log('BENCH ERROR '+e.message)});
+setTimeout(function(){[['OFF',A],['ON',B]].forEach(function(p){var o=p[1];console.log('BENCH '+p[0]+' frames='+o.n+' avg='+(o.s/o.n).toFixed(2)+'ms max='+o.mx.toFixed(1)+'ms slow='+o.j)});console.log('BENCH env '+innerWidth+'x'+innerHeight+' dpr='+devicePixelRatio+' gpu='+document.getElementById('game').classList.contains('gpu')+' lyr='+document.querySelectorAll('#game .lyr').length)},27500)})();
+</script>
+<script src="js/dash.js" defer></script>
+<script src="js/rig.js" defer></script>
+<script src="js/kids.js" defer></script>
+<script src="js/moves.js" defer></script>
+<script src="js/play.js" defer></script>
+<script src="js/game.js" defer></script>
+</body>
+</html>

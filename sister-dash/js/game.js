@@ -5,7 +5,7 @@
   const pickEl = $('pick'), actBtn = $('act'), jumpBtn = $('jump'), playBtn = $('play'), bestEl = $('bestline');
   const AUTO = !!window.AUTOPLAY, INK = '#2a1a16', TW = 1600, IDS = K.ids();
   const FL = IDS.indexOf('flutter'), MI = IDS.indexOf('mighty'), ZI = IDS.indexOf('zippy');
-  const T = (n, s) => n.setAttribute('transform', s);
+  const T = (n, s) => { if (n._t !== s) { n._t = s; n.setAttribute('transform', s); } };
   const mix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
   const DUST = '#f6ead8', SPARK = 'M0 -5Q0.8 -0.8 5 0Q0.8 0.8 0 5Q-0.8 0.8 -5 0Q-0.8 -0.8 0 -5Z', grit = $('grit');
   const flash = (n, kf, ms) => { if (n.animate) n.animate(kf, { duration: ms, easing: 'ease-out' }); };
@@ -131,7 +131,7 @@
     turbo: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.1, { at: i * 0.05 }))
   };
 
-  const defs = el('defs'), bgRoot = g(), back = g(), actors = g(), front = g(), motes = g(), fore = g(null, { opacity: 0.62 });
+  const defs = el('defs'), bgRoot = g(), back = g(), actors = g(), front = g(), motes = g(), fore = g(null, { opacity: 0.62, class: 'lyr' });
   const lines = g(Array.from({ length: 9 }, () => rect(0, 0, 110, 3, '#fff', { rx: 1.5, opacity: 0.55 })), { display: 'none' });
   const warn = g([path('M0 -30L28 20H-28Z', '#ff5a4f', { stroke: '#fff', 'stroke-width': 5, 'stroke-linejoin': 'round' }), rect(-3.5, -12, 7, 17, '#fff', { rx: 3 }), circ(0, 12, 4, '#fff')], { display: 'none' });
   const glow = document.createElement('div');
@@ -148,7 +148,9 @@
   let scene = null, bio = null, old = null, fade = 1, blend = 1, lit = -1, W = 1000, H = 640, TOP = -448, PX = 220;
   let mode = 'title', scroll = 0, px = 0, time = 0, last = 0, cur = FL, score = 0, hearts = 3, invuln = 0;
   let best = +store.get('sd-best') || 0, fall = null, epoch = 0, genEnd = 0, asking = false, nearRock = null, pool = null;
-  let shot = null, hintEl = null, actKey = '', pend = null, aiHold = false, items = [], live = [], parts = [];
+  let shot = null, hintEl = null, actKey = '', pend = null, aiHold = false, items = [], live = [], parts = [], gpuT = 0, bestShown = -1;
+  const biomeCache = [];
+  let pre = null;
   let turbo = 0, ko = 0, pace = 1, paused = false, shake = 0, freeze = 0, alarm = false, hole = null, dustT = 0, wheelT = 0, combo = 0, comboT = 0, pitT = 0;
   const teach = { barrel: 2, bot: 2, rock: 2, wall: 2, pipe: 2, pit: 2, pool: 2, drop: 2, rocket: 2, spike: 2, bed: 2, tire: 2, drone: 2 };
   const PICK = { coin: 1, heart: 1, star: 1 };
@@ -330,15 +332,14 @@
     };
     const layers = b.layers.map((L, j) => ({
       f: L.f,
-      n: g([
+      n: ((a) => (j ? g([rect(0, -380, TW * 2, 440, `url(#hz${i})`), a]) : a))(g([
         j ? g(twin(() => path(L.d, mix(L.c, s.c, 0.62))), { transform: `translate(0 ${r2(-1 - j * 0.8)})`, opacity: 0.9 }) : null,
         ...twin(() => g([path(L.d, j ? `url(#ly${i}_${j})` : L.c), L.d2 ? path(L.d2, L.c2) : null]))
-      ], L.o ? { opacity: L.o } : null)
+      ], L.o ? { opacity: L.o } : null))
     }));
     const spots = s.moon ? [[-0.3, -0.25, 0.22], [0.28, 0.3, 0.16], [0.36, -0.42, 0.1]].map((m) => circ(s.r * m[0], s.r * m[1], s.r * m[2], s.g, { opacity: 0.3 })) : [];
     const rays = g(Array.from({ length: 7 }, (_, k) => path('M0 0L1100 -70L1100 70Z', s.g, { opacity: 0.09, transform: `rotate(${k * 51 + 14})` })));
     const shine = oval(0, 5, 340, 20, s.c, { opacity: 0.2 });
-    const haze = () => rect(0, -900, TW, 960, `url(#hz${i})`);
     const sun = g([rays, circ(0, 0, s.r * 2.6, `url(#gl${i})`), circ(0, 0, s.r * 1.75, s.c, { opacity: 0.1 }), circ(0, 0, s.r * 1.32, s.c, { opacity: 0.2 }), circ(0, 0, s.r, s.c), circ(-s.r * 0.2, -s.r * 0.2, s.r * 0.62, '#fff', { opacity: 0.3 }), ...spots]);
     const bloom = oval(0, -20, 640, 210, `url(#gl${i})`, { opacity: 0.6 });
     const ground = g([
@@ -347,7 +348,10 @@
       ...twin(() => g([path(scene.ground.tuft, b.ground[0], { transform: 'translate(0 11) scale(1 -1)' })])),
       rect(0, 0, TW * 2, 9, b.ground[0]), rect(0, 0, TW * 2, 3, '#fff', { opacity: 0.35 }), rect(0, 9, TW * 2, 8, '#000', { opacity: 0.2 })
     ]);
-    const node = g([rect(0, -4000, TW, 4100, `url(#sk${i})`), sun, ...layers.flatMap((l, j) => (j < layers.length - 1 ? (j === 1 ? [l.n, bloom, haze()] : [l.n, haze()]) : [l.n])), ground, shine]);
+    const node = g([rect(0, -4000, TW, 4100, `url(#sk${i})`), sun, ...layers.flatMap((l, j) => (j === 1 && j < layers.length - 1 ? [l.n, bloom] : [l.n])), ground, shine]);
+    layers.forEach((l) => l.n.setAttribute('class', 'lyr'));
+    ground.setAttribute('class', 'lyr');
+    rays.setAttribute('class', 'lyr');
     return { i, node, layers, ground, sun, rays, shine, bloom, s, amb: b.amb };
   }
 
@@ -376,13 +380,27 @@
       bio.node.setAttribute('opacity', 1);
     }
     old = bio;
-    bio = buildBiome(i);
+    bio = biomeCache[i] || (biomeCache[i] = buildBiome(i));
+    if (pre && pre !== bio) pre.node.remove();
+    pre = null;
+    if (old) old.node.removeAttribute('class');
     fade = blend = old ? 0 : 1;
     lit = -1;
     bio.node.setAttribute('opacity', fade);
-    bgRoot.appendChild(bio.node);
+    if (old) bio.node.setAttribute('class', 'warm');
+    if (bio.node.parentNode !== bgRoot || bio.node.nextSibling) bgRoot.appendChild(bio.node);
     place(bio);
     light();
+  }
+
+  function warm(i) {
+    if (old || fade < 1 || !bio || bio.i === i || (pre && pre.i === i)) return;
+    if (pre) pre.node.remove();
+    pre = biomeCache[i] || (biomeCache[i] = buildBiome(i));
+    pre.node.setAttribute('opacity', 0);
+    pre.node.setAttribute('class', 'warm');
+    bgRoot.appendChild(pre.node);
+    place(pre);
   }
 
   function drawBg(B) {
@@ -398,6 +416,9 @@
     PX = Math.max(110, W * 0.2);
     T(warn, `translate(${r2(W - 48)} -46)`);
     svg.setAttribute('viewBox', `0 ${r2(TOP)} ${r2(W)} ${r2(H)}`);
+    svg.classList.remove('gpu');
+    clearTimeout(gpuT);
+    gpuT = setTimeout(() => svg.classList.add('gpu'), 150);
     if (!scene) return;
     for (const b of scene.biomes) b.gs.setAttribute('y1', r2(TOP));
     for (const B of [bio, old]) if (B) place(B);
@@ -407,7 +428,10 @@
   function hud() {
     num.textContent = score;
     heartEls.forEach((h, i) => h.classList.toggle('off', i >= hearts));
-    bestEl.innerHTML = best ? COIN + ' ' + best : '';
+    if (best !== bestShown) {
+      bestShown = best;
+      bestEl.innerHTML = best ? COIN + ' ' + best : '';
+    }
   }
 
   function setAct() {
@@ -1018,7 +1042,7 @@
       fall.d -= fall.vy * dt;
       r.set('fall');
       r.update(dt, { alt: -fall.d, vy: fall.vy, speed: pl.speed });
-      r.el.setAttribute('opacity', r2(clamp(1.25 - fall.d / 110, 0, 1)));
+      K.op(r.el, r2(clamp(1.25 - fall.d / 110, 0, 1)));
       if (fall.d > 130) {
         const o = fall.o;
         fall = null;
@@ -1037,7 +1061,7 @@
           burst(px - 12, -3, DUST, 1, 50, 40);
         }
       }
-      if (invuln > 0 && r.state !== 'hit') r.el.setAttribute('opacity', Math.sin(time * 40) > 0 ? 0.5 : 1);
+      if (invuln > 0 && r.state !== 'hit') K.op(r.el, Math.sin(time * 40) > 0 ? 0.5 : 1);
     }
     if (mode !== 'play') return;
     collide(pl, r);
@@ -1056,7 +1080,9 @@
     }
     hint(h, v, pl);
     setAct();
-    setBiome(Math.floor(px / 3800) % scene.biomes.length);
+    const bn = scene.biomes.length, bi = Math.floor(px / 3800);
+    setBiome(bi % bn);
+    if (px - bi * 3800 > 2700) warm((bi + 1) % bn);
   }
 
   function tick(now) {
@@ -1102,13 +1128,20 @@
     T(front, w);
     drawBg(bio);
     if (old) drawBg(old);
+    if (pre) {
+      drawBg(pre);
+      T(pre.rays, `rotate(${r2(time * 3)})`);
+    }
     if (fade < 1) {
       fade = Math.min(1, fade + dt / 3.4);
       blend = fade * fade * (3 - 2 * fade);
       bio.node.setAttribute('opacity', r2(blend));
-      if (fade >= 1 && old) {
-        old.node.remove();
-        old = null;
+      if (fade >= 1) {
+        bio.node.removeAttribute('class');
+        if (old) {
+          old.node.remove();
+          old = null;
+        }
       }
       const q = Math.round(blend * 32);
       if (q !== lit) {
@@ -1125,7 +1158,7 @@
     K.vis(lines, turbo > 0);
     if (turbo > 0) lines.childNodes.forEach((n, i) => T(n, `translate(${r2(W + 120 - ((time * 2200 + i * 233) % (W + 260)))} ${r2(TOP + 30 + ((i * 97) % (H * 0.62)))})`));
     K.vis(warn, alarm && mode === 'play');
-    if (alarm) warn.setAttribute('opacity', Math.sin(time * 22) > 0 ? 1 : 0.25);
+    if (alarm) K.op(warn, Math.sin(time * 22) > 0 ? 1 : 0.25);
     if (shake > 0.3) {
       shake *= Math.exp(-dt * 9);
       svg.style.transform = `translate(${r2((Math.random() - 0.5) * shake)}px, ${r2((Math.random() - 0.5) * shake)}px)`;
@@ -1277,6 +1310,7 @@
     layout();
     fore.append(path(sc.fore, '#0d0710'), path(sc.fore, '#0d0710', { transform: `translate(${TW} 0)` }));
     setBiome(0);
+    sc.biomes.forEach((_, i) => setTimeout(() => biomeCache[i] || (biomeCache[i] = buildBiome(i)), 250 + i * 150));
     P.forEach((p, i) => (ax[i] = W / 2 + (i - 1) * 92));
     setAct();
     hud();

@@ -19,7 +19,12 @@
   const rect = (x, y, width, height, fill, extra) => el('rect', Object.assign({ x, y, width, height, fill }, extra));
   const stroke = (d, color, w, extra) =>
     el('path', Object.assign({ d, fill: 'none', stroke: color, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, extra));
-  const T = (node, s) => node.setAttribute('transform', s);
+  const T = (node, s) => {
+    if (node._t !== s) {
+      node._t = s;
+      node.setAttribute('transform', s);
+    }
+  };
 
   const REST = {
     y: 0, rot: 0, sx: 1, sy: 1, torso: 0, head: 0,
@@ -174,7 +179,7 @@
       T(n.lift, `translate(0 ${r2(-this.alt)})`);
       const sh = 1 - clamp(this.alt, 0, 130) / 190;
       T(n.shadow, `scale(${r2(sh)})`);
-      n.shadow.setAttribute('opacity', r2(0.24 * sh));
+      K.op(n.shadow, r2(0.24 * sh));
       const vs = this.alt > 0 ? clamp(Math.abs(this.vy) / 400, 0, 1) : 0;
       T(n.pelvis, `translate(0 ${r2(P.y + drop - d.hip)}) rotate(${r2(P.rot)}) scale(${r2(P.sx * (1 - 0.05 * vs))} ${r2(P.sy * (1 + 0.08 * vs))})`);
       const tr = `rotate(${r2(P.torso)})`;
@@ -211,7 +216,7 @@
       if (P.stars > 0) {
         n.stars.childNodes.forEach((s, i) => T(s, `translate(${r2(2 + 14 * Math.cos(t * 9 + i * 2.1))} ${r2(-45 + 3 * Math.sin(t * 9 + i * 2.1))})`));
       }
-      this.el.setAttribute('opacity', P.flash && Math.sin(t * 50) > 0 ? 0.45 : 1);
+      K.op(this.el, P.flash && Math.sin(t * 50) > 0 ? 0.45 : 1);
       if (this.def.animate) this.def.animate(this, P, t);
     }
   }
@@ -221,6 +226,12 @@
     defs: {},
     moves: {},
     uid: () => 'k' + ++seq,
+    op(n, v) {
+      if (n._o !== v) {
+        n._o = v;
+        n.setAttribute('opacity', v);
+      }
+    },
     vis(n, on) {
       if (n._v !== on) {
         n._v = on;

@@ -9,8 +9,19 @@ Fast endless side-scrolling runner for kids, pure SVG + vanilla JS. Three sister
 - `js/worker.js` - scenery paths and level generator (Web Worker with main-thread fallback)
 - `js/game.js` - game loop, world rendering, enemies, collisions, HUD, input, audio
 - `css/style.css` - layout, UI and lighting overlays
-- `manifest.webmanifest`, `sw.js`, `icons/` - install to the home screen and play offline
+- `manifest.webmanifest`, `sw.js`, `images/` (app icons) - install to the home screen and play offline
 - `fonts/` - Bungee (latin) served locally, no external requests
+
+## Performance
+- The stage SVG, the glow and the grit overlays each sit on their own GPU layer, so the colour filter and blend modes are composited instead of repainted every frame
+- Parallax scenery layers, the ground and the foreground (`.lyr`) are promoted to compositor layers and only translated while scrolling; the hint is re-applied after every resize so they are rastered at the new scale
+- The distance haze between scenery layers is drawn inside the layer in front of it instead of as four separate full-screen sheets per biome; it is a purely vertical gradient, so the picture is identical while the compositor blends four fewer full-screen layers (eight fewer during a biome cross-fade)
+- The sun rays rotate on their own compositor layer, so the sky is no longer repainted every frame
+- The next biome is attached invisibly (opacity 0, `will-change: opacity`) about 1100 px before the switch and scrolled along with the current one, so the browser can raster its layers ahead of the cross-fade instead of during it; the hint is dropped again when the fade ends
+- `bench.html` autoplays the game and logs frame times with the layer hints off and then on (`BENCH OFF` / `BENCH ON` in the console)
+- Transform and opacity writes go through a per-node cache (`T` in `js/rig.js` and `js/game.js`, `K.op`), so an attribute is only touched when its value actually changes; always set a rig's or the warning sign's opacity through `K.op`, never with `setAttribute`, or the cache goes stale
+- Biome backgrounds are built once, cached and pre-built on the title screen, so a biome change no longer rebuilds the scenery mid-run
+- Bump `CACHE` in `sw.js` on every release, otherwise installed players keep the previous files for one more visit
 
 ## Controls
 - Jump: green button, tap the scene, left click, Space / Up / W
