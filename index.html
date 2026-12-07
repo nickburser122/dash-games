@@ -15,15 +15,90 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/fredoka-700.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* Card-grid pre-solver: runs in <head> before the first paint, so the grid is
+final from the very first frame (CLS 0). Pure viewport math, no DOM reads.
+N must match the number of .door cards in <main>; the corrector at the end of
+<body> re-solves if the real count differs or if anything still overflows. */
+(function(){
+var N=7;
+function solve(vw,vh,n){
+  var portrait=vh>vw,short=!portrait&&vh<=480,
+      gap=Math.max(14,Math.min(vw*.024,40)),
+      minw=portrait?120:148,maxw=portrait?330:286,
+      gh=portrait?34:Math.min(Math.max(26,vh*.045),56),
+      h1H=short?34:Math.min(88,Math.max(40,vw*.08)),
+      bodygap=portrait?40:Math.min(64,Math.max(28,vh*.06)),
+      chrome=(short?14:24)+h1H+bodygap+(short?18:32),
+      dy=[],dx=[],i;
+  function pick(c){
+    var r=Math.ceil(n/c),w=Math.min(maxw,(vw-72-gap*(c-1))/c),
+        step=Math.min(16,w*.06)*(r>1?1:0),
+        bal=n%c===0?0:c-n%c;
+    return {c:c,r:r,w:w,step:step,bal:bal};
+  }
+  var best=null,bestAny=null;
+  for(var c=1;c<=n;c++){
+    var p=pick(c);
+    if((vw-72-gap*(c-1))/c<minw)break;
+    var need=p.r*(p.w*4/3+22)+gh*(p.r-1);
+    if(p.r===1||need<=vh-chrome){
+      var s=p.bal*3+(p.r===1?n:0)*2+Math.abs(p.w-236)*.04;
+      if(!best||s<best.s){p.s=s;best=p}
+    }else{
+      var wH=(vh-chrome-22*p.r-gh*(p.r-1))*3/(4*p.r);
+      if(wH>=minw){
+        s=p.bal*3+Math.abs(wH-236)*.04;
+        if(!best||s<best.s){p.w=wH;p.s=s;best=p}
+      }
+      s=p.bal*3+Math.abs(p.w-236)*.04+p.r*25;
+      if(!bestAny||s<bestAny.s)bestAny={c:p.c,r:p.r,w:p.w,step:p.step,bal:p.bal,s:s};
+    }
+  }
+  var p=portrait&&vw<600?{c:(vw-72-gap)>=2*minw?2:1,w:0,step:0}:((best||bestAny)||{c:1,w:Math.min(maxw,vw-72)});
+  if(portrait&&vw<600)p.w=Math.min(maxw,(vw-72-gap*(p.c-1))/p.c);
+  var rows=Math.ceil(n/p.c);
+  for(i=0;i<n;i++){
+    var row=Math.floor(i/p.c),col=i%p.c,cols=row===rows-1?n-row*p.c:p.c,mid=(cols-1)/2;
+    dy.push(portrait?0:-Math.round((mid-Math.abs(col-mid))*p.step));
+    dx.push(!portrait&&row===rows-1&&cols<p.c?Math.round((p.c-cols)*(p.w+gap)/2):0);
+  }
+  return {c:p.c,w:Math.round(p.w),gap:Math.round(gap),gh:Math.round(gh),bodygap:Math.round(bodygap),dy:dy,dx:dx};
+}
+window.__dashSolve=solve;
+try{
+  var vw=document.documentElement.clientWidth||innerWidth,vh=innerHeight,
+      p=solve(vw,vh,N),
+      R=document.documentElement.style,
+      css='';
+  for(var i=0;i<N;i++){
+    if(p.dy[i])css+='.presolved main .door:nth-child('+(i+1)+'){margin-top:'+p.dy[i]+'px}';
+    if(p.dx[i])css+='.presolved main .door:nth-child('+(i+1)+'){margin-left:'+p.dx[i]+'px}';
+  }
+  var s=document.createElement('style');
+  s.textContent=css;
+  document.head.appendChild(s);
+  R.setProperty('--cols',p.c);
+  R.setProperty('--cardw',p.w+'px');
+  R.setProperty('--gapx',p.gap+'px');
+  R.setProperty('--rowgap',p.gh+'px');
+  R.setProperty('--bodygap',p.bodygap+'px');
+  document.documentElement.classList.add('presolved','js');
+}catch(e){}
+})();
+</script>
 <style>
 @font-face{font-family:Fredoka;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/fredoka-700.woff2) format('woff2')}
 :root{--ink:#170a33;--chrome:230px;--gap:clamp(14px,2.4vw,40px);--cardw:max(148px,min(calc((100vw - 72px - 3 * var(--gap)) / 4),calc((100dvh - var(--chrome)) * .75),286px))}
 *{box-sizing:border-box}
+html{scrollbar-gutter:stable}
 html,body{margin:0;min-height:100%;background:#1d0f4a;-webkit-tap-highlight-color:transparent}
-body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:clamp(28px,6dvh,64px);padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));font:700 28px Fredoka,"Comic Sans MS",system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse 90% 38% at 50% 100%,rgba(255,126,182,.5),transparent 70%),radial-gradient(circle at 12% 14%,#fff 0 1.6px,transparent 2.4px),radial-gradient(circle at 31% 8%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 47% 20%,#fff 0 1.8px,transparent 2.6px),radial-gradient(circle at 63% 7%,#fff 0 1.3px,transparent 2px),radial-gradient(circle at 78% 17%,#fff 0 1.7px,transparent 2.5px),radial-gradient(circle at 91% 9%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 6% 42%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 95% 38%,#fff 0 1.5px,transparent 2.3px),linear-gradient(#1d0f4a,#3b1a7c 70%,#6a2c9a)}
+body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:clamp(28px,6svh,64px);padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));font:700 28px Fredoka,"Comic Sans MS",system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse 90% 38% at 50% 100%,rgba(255,126,182,.5),transparent 70%),radial-gradient(circle at 12% 14%,#fff 0 1.6px,transparent 2.4px),radial-gradient(circle at 31% 8%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 47% 20%,#fff 0 1.8px,transparent 2.6px),radial-gradient(circle at 63% 7%,#fff 0 1.3px,transparent 2px),radial-gradient(circle at 78% 17%,#fff 0 1.7px,transparent 2.5px),radial-gradient(circle at 91% 9%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 6% 42%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 95% 38%,#fff 0 1.5px,transparent 2.3px),linear-gradient(#1d0f4a,#3b1a7c 70%,#6a2c9a)}
 h1{margin:0;font-weight:700;font-size:clamp(40px,8vw,88px);line-height:1;letter-spacing:.01em;text-align:center;color:#ffe9a8;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-shadow:0 7px 0 var(--ink)}
-main{width:100%;display:grid;grid-template-columns:repeat(auto-fit,var(--cardw));justify-content:center;align-content:center;gap:clamp(26px,4.5dvh,56px) var(--gap);padding:0 12px}
+main{width:100%;display:grid;grid-template-columns:repeat(auto-fit,var(--cardw));justify-content:center;align-content:center;gap:clamp(26px,4.5svh,56px) var(--gap);padding:0 12px}
 .js main{align-content:start}
+.presolved body{row-gap:var(--bodygap,28px)}
+.presolved main{grid-template-columns:repeat(var(--cols,4),var(--cardw));column-gap:var(--gapx,24px);row-gap:var(--rowgap,34px)}
 @media (orientation:portrait){html:not(.js) main{grid-template-columns:repeat(2,var(--cardw));align-content:start;gap:34px var(--gap)}html:not(.js) .door{margin-top:0}html:not(.js) .door:last-child:nth-child(odd){grid-column:1/-1;justify-self:center}}
 @media (min-width:900px) and (min-height:560px){html:not(.js) .door:nth-child(4n+2),html:not(.js) .door:nth-child(4n+4){margin-top:-22px}html:not(.js) .door:nth-child(4n+3){margin-top:-44px}}
 .door{position:relative;display:block;container-type:inline-size;width:var(--cardw);padding-bottom:22px;color:inherit;text-decoration:none;touch-action:manipulation;animation:rise .75s cubic-bezier(.2,1.5,.4,1) both;transition:transform .12s}
@@ -490,17 +565,13 @@ body.paused .lift,body.paused h1,body.paused::before,body.paused::after{animatio
 <script>if(location.protocol==='file:')document.querySelectorAll('a.door').forEach(function(a){a.href=a.getAttribute('href')+'index.html'});</script>
 <script>
 (function(){
-document.documentElement.classList.add('js');
+/* Layout corrector. The <head> pre-solver already set the final grid before
+the first paint; this only re-runs when the real card count differs from the
+pre-solved N, or when the finished page still overflows the viewport (font
+metrics, safe-area insets). It only ever shrinks card size or gaps, so the
+first paint is already at least as large as the final layout: no shift. */
 var grid=document.querySelector('main'),doors=[].slice.call(document.querySelectorAll('.door')),h1=document.querySelector('h1'),n=doors.length,rt=0;
 if(!grid||!n||!h1)return;
-function chromeH(){
-  var cs=getComputedStyle(document.body);
-  return h1.offsetHeight+bodyTop()+(parseFloat(cs.rowGap)||48)+(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
-}
-function bodyTop(){
-  var b=document.body;
-  return b.getBoundingClientRect().top+scrollY;
-}
 function apply(c,w,gap,portrait){
   var rows=Math.ceil(n/c),step=Math.min(16,w*.06);
   grid.style.gridTemplateColumns='repeat('+c+','+Math.round(w)+'px)';
@@ -512,6 +583,19 @@ function apply(c,w,gap,portrait){
     d.style.marginLeft=(row===rows-1&&cols<c)?Math.round((c-cols)*(w+gap)/2)+'px':'0px';
   });
 }
+function chromeH(){
+  /* offset* (not getBoundingClientRect): the title's sway animation is a
+     transform and must not inflate the measured chrome, or the corrector
+     would shrink a layout that already fits. */
+  var cs=getComputedStyle(document.body);
+  return h1.offsetHeight+bodyTop()+(parseFloat(cs.rowGap)||48)+(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+}
+function bodyTop(){
+  /* offsetParent chain (transform-immune): no sway rect inflation here either */
+  var b=document.body,y=0;
+  while(b){y+=b.offsetTop;b=b.offsetParent}
+  return y;
+}
 function pass(avail,vw,gap,minw,maxw,gh){
   var bestFit=null,bestAny=null,bestCols=0,c;
   for(c=1;c<=n;c++){
@@ -519,15 +603,14 @@ function pass(avail,vw,gap,minw,maxw,gh){
     if(wW<minw)break;
     bestCols=c;
     var w=Math.min(maxw,wW),
-        step=Math.min(16,w*.06)*(r-1>0?1:0),
-        need=r*(w*4/3+22)+gh*(r-1)-step*(r-1),
+        need=r*(w*4/3+22)+gh*(r-1),
         bal=n%c===0?0:c-n%c,
         pen=bal*3+Math.abs(w-236)*.04;
     if(r===1||need<=avail+6){
       var s=pen+(r===1?n:0)*2;
       if(!bestFit||s<bestFit.s)bestFit={c:c,w:w,s:s};
     }else{
-      var wH=(avail-22*r-gh*(r-1)+step*(r-1))*3/(4*r);
+      var wH=(avail-22*r-gh*(r-1))*3/(4*r);
       if(wH>=minw){
         s=(n%c===0?0:c-n%c)*3+Math.abs(wH-236)*.04;
         if(!bestFit||s<bestFit.s)bestFit={c:c,w:wH,s:s};
@@ -540,7 +623,7 @@ function pass(avail,vw,gap,minw,maxw,gh){
 }
 function solve(){
   rt=0;
-  var vw=innerWidth,vh=innerHeight,portrait=vh>vw,
+  var vw=document.documentElement.clientWidth||innerWidth,vh=innerHeight,portrait=vh>vw,
       gap=Math.max(14,Math.min(vw*.024,40)),
       minw=portrait?120:148,maxw=portrait?330:286,
       gh=portrait?34:Math.min(Math.max(26,vh*.045),56),
@@ -559,10 +642,31 @@ function solve(){
     avail-=over;
   }
 }
-function queued(){if(!rt)rt=requestAnimationFrame(solve)}
-solve();
+var lastW=0,lastH=0;
+function needsFix(){
+  if(!document.documentElement.classList.contains('presolved'))return true;
+  if(innerWidth!==lastW||innerHeight!==lastH)return true;
+  /* overflow via the offset chain, not scrollHeight: the door cards' rise
+     animation is a transform, and transformed overflow inflates scrollHeight
+     while it runs -- chasing that phantom would resize a layout that fits */
+  var cs=getComputedStyle(document.body),maxB=0;
+  doors.forEach(function(d){
+    var y=0,e=d;
+    while(e){y+=e.offsetTop;e=e.offsetParent}
+    maxB=Math.max(maxB,y+d.offsetHeight);
+  });
+  return maxB+(parseFloat(cs.paddingBottom)||0)-innerHeight>4;
+}
+function queued(){if(!rt)rt=requestAnimationFrame(function(){rt=0;correct()})}
+function correct(){
+  lastW=innerWidth;lastH=innerHeight;
+  if(!needsFix())return;
+  solve();
+}
+lastW=innerWidth;lastH=innerHeight;
+if(needsFix())solve();
 addEventListener('resize',queued,{passive:true});
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(solve);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(needsFix())solve()});
 })();
 </script>
 <script>
