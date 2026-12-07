@@ -1,4 +1,4 @@
-const PREFIX='hub-',CACHE=PREFIX+'v7';
+const PREFIX='hub-',CACHE=PREFIX+'v8';
 const ASSETS=['./','index.html','manifest.webmanifest','fonts/fredoka-700.woff2','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 const OWN=new Set(ASSETS.map(a=>new URL(a,self.registration.scope).pathname));
 const fresh=r=>fetch(r,{cache:'no-cache'}).then(res=>{
