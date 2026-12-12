@@ -1,5 +1,5 @@
-const PREFIX='pd-',CACHE=PREFIX+'v5';
-const ASSETS=['./','index.html','manifest.webmanifest','js/world.js','js/dash.js','js/game.js','js/sim-worker.js','fonts/fredoka-700.woff2','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
+const PREFIX='pd-',CACHE=PREFIX+'v6';
+const ASSETS=['./','index.html','manifest.webmanifest','js/world.js','menu.css','js/kingdom.js','js/dash.js','js/game.js','js/sim-worker.js','fonts/fredoka-700.woff2','images/icon-192.png','images/icon-512.png','images/apple-touch-icon.png'];
 const fresh=r=>fetch(r,{cache:'no-cache'}).then(res=>{
   if(res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp))}
   return res;

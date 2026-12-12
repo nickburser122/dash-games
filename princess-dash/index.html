@@ -4,24 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Princess Dash</title>
-<meta name="theme-color" content="#7ecdff">
+<meta name="theme-color" content="#211557">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Princess Dash">
-<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="images/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 @font-face{font-family:Fredoka;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/fredoka-700.woff2) format('woff2')}
-html,body{margin:0;height:100%;overflow:hidden;background:#7ecdff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#211557;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overscroll-behavior:none}
 canvas{display:block;width:100vw;height:100vh}
 </style>
+<link rel="stylesheet" href="menu.css">
 </head>
 <body>
 <canvas id="c" aria-label="Princess Dash game"></canvas>
 <script>if(document.fonts&&document.fonts.load)document.fonts.load('700 16px Fredoka').catch(function(){});if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script>
 <script src="js/world.js"></script>
 <script src="js/dash.js"></script>
+<main id="menu">
+<div class="record"><svg viewBox="0 0 40 40"><path fill="#ffa629" d="M11 8H3Q3 23 16 23M29 8H37Q37 23 24 23"/><path fill="#ffda39" d="M9 5H31Q32 21 22 24V30H28L30 35H10L12 30H18V24Q8 21 9 5Z"/><path stroke="none" fill="#fff9b1" d="M20 8L22 12L27 13L23 16L24 21L20 18L16 21L17 16L13 13L18 12Z"/></svg>Best <span id="best">0</span></div>
+<div class="tools"><button id="sound" aria-label="Toggle sound"><svg viewBox="0 0 40 40"><path fill="white" d="M4 15H11L21 7V33L11 25H4Z"/><path id="waves" d="M26 14Q32 20 26 26M31 9Q41 20 31 31" stroke="white" fill="none"/></svg></button><button id="help" aria-label="How to play">?</button></div>
+<h1 id="logo"><span data-word="Princess">Princess</span> <span data-word="Dash">Dash</span><svg viewBox="0 0 110 78"><path fill="#ffda3f" d="M15 66L6 19L32 38L55 8L78 38L104 19L94 66Z"/><rect x="14" y="55" width="82" height="15" rx="6" fill="#ffad27"/><g fill="#ff66af"><circle cx="7" cy="19" r="6"/><circle cx="55" cy="8" r="6"/><circle cx="103" cy="19" r="6"/></g><path fill="#65faff" d="M55 30L64 41L55 51L46 41Z"/></svg></h1>
+<section id="result" hidden><h2>Run over!</h2><div id="points"></div><small id="reason"></small></section>
+<button id="play"><svg viewBox="0 0 40 40"><path fill="white" d="M7 7Q7 2 12 5L35 18Q39 20 35 23L12 36Q7 39 7 33Z"/></svg><span>Play</span></button>
+<div class="chooser"><button aria-label="Previous kingdom" id="prev">❮</button><span id="realm">Night Kingdom</span><button aria-label="Next kingdom" id="next">❯</button></div>
+<dialog id="guide"><h2>How to play</h2><p>Tap, click or press Space to jump. Tap again to float, then tap to slam.</p><p>Tap on <b>SPIN!</b> to knock enemies away. Time it on <b>NOW!</b> for a perfect hit. Tap <b>TWIRL!</b> to cross wide gaps.</p><p>Chain hits for up to 5× points. Hits and falls cost a heart and a quarter of your score. Lose all three and the run ends.</p><p>With a spell, time perfect spins for bonus magic. Jump and slam as a giant!</p><button id="ok">Got it!</button></dialog>
+</main>
+<script src="js/kingdom.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
