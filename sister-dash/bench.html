@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>bench</title>
+<title>Sister Dash · Frame benchmark</title>
+<link rel="stylesheet" href="css/menu.css">
+<style>@font-face{font-family:Bungee;src:url(fonts/bungee-latin.woff2) format('woff2')}</style>
 <link rel="stylesheet" href="css/style.css">
 <style>.nogpu #game,.nogpu #glow,.nogpu #grit,.nogpu #game .lyr{will-change:auto!important}</style>
 </head>
@@ -17,7 +19,8 @@
   </header>
   <nav id="pick"></nav>
   <div id="pads"><button id="act" class="pad"></button><button id="jump" class="pad"></button></div>
-  <section id="title"><h1><span>Sister</span><span>Dash!</span></h1><p id="bestline"></p><button id="play" class="pad"></button></section>
+  <div id="event"></div>
+  <section id="title"><button id="help"></button><button id="audio"></button><dialog id="guide"></dialog><h1><span>Sister</span><span>Dash!</span></h1><p id="bestline"></p><button id="play" class="pad"></button></section>
 </main>
 <script>
 window.AUTOPLAY=true;

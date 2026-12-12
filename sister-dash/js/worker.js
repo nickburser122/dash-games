@@ -5,12 +5,14 @@
 
   function rng(seed) {
     let a = seed >>> 0;
-    return function () {
+    const next = function () {
       a = (a + 0x6d2b79f5) | 0;
       let t = Math.imul(a ^ (a >>> 15), 1 | a);
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
+    next.state = () => a;
+    return next;
   }
 
   const speedAt = (x) => 520 + 185 * (1 - Math.exp(-x / 16500));
@@ -79,6 +81,39 @@
     lamp: (x, h) => [P.box(x - 2, -h, 4, h + 30) + P.box(x - 2, -h, 24, 4), P.circ(x + 20, -h + 9, 6)]
   };
 
+  function aurora(seed, stars) {
+    const random = rng(seed ^ 3917);
+    let peaks = '', snow = '', forest = '', ice = '', facets = '', frost = '';
+    for (let i = 0; i < 8; i++) {
+      const x = 100 + 200 * i, y = -155 - random() * 152;
+      peaks += f`M${x-178} 5L${x-55} ${y+73}L${x} ${y}L${x+61} ${y+95}L${x+77} ${y+90}L${x+175} 5Z`;
+      snow += f`M${x-54} ${y+72}L${x} ${y}l47 73 -32 -22 -9 20 -15 -31 -13 20 -5 -8Z`;
+    }
+    for (let i = 0; i < 40; i++) {
+      const x = i*40+20, h = 58+random()*103;
+      forest += f`M${x} ${-h}l-18 39 10 -4 -23 40 14 -5 -19 37 30 -7V12h12V${100-h}l30 7 -19 -37 14 5 -23 -40 10 4Z`;
+      frost += f`M${x} ${-h}l-16 35 13 -11 5 6 3 -10 9 9Z`;
+    }
+    for (let i = 0; i < 7; i++) {
+      const base = 95+i*229;
+      for (let j = -1; j < 2; j++) {
+        const x = base+j*28, tip = x+j*32, y = -(j ? 35 : 84)-random()*60;
+        ice += f`M${x-18} 8L${tip-17} ${y+24}L${tip} ${y}L${tip+17} ${y+24}L${x+18} 8Z`;
+        facets += f`M${x-15} -2L${tip-14} ${y+24}L${tip} ${y+4}L${tip-3} ${y+29}Z M${tip-2} ${y+6}l15 19 -14 -6Z`;
+      }
+    }
+    const veil = 'M0 -346Q180 -225 400 -344T800 -347T1200 -330Q1400 -465 1600 -346V-312Q1400 -417 1200 -277T800 -306T400 -258Q180 -182 0 -312Z';
+    return {
+      sky:['#13134e','#406ac3','#8effef'], sun:{x:.32,y:-245,r:51,c:'#fffbdc',g:'#74ffed',moon:1}, ground:['#c4ffff','#3667a7','#192556'], amb:'#dbffff',
+      layers:[
+        {f:.016,c:'#faffff',d:stars,c2:'#75ffcf',d2:veil,o:.68},
+        {f:.095,c:'#6367b9',d:peaks,c2:'#dfdfff',d2:snow},
+        {f:.26,c:'#244e89',d:P.ridge(random,39,27,64)+forest,c2:'#7bbbea',d2:frost},
+        {f:.56,c:'#172354',d:P.ridge(random,7,10,50)+ice,c2:'#5fe6fd',d2:facets}
+      ]
+    };
+  }
+
   function scene(seed) {
     const r = rng(seed || 7), R = (a, b) => a + (b - a) * r();
     const each = (n, fn) => {
@@ -110,6 +145,9 @@
             { f: 0.27, c: '#77305f', d: P.ridge(r, 34, 46, 40, 1) + each(7, (x) => P.palm(r, x, R(110, 180), 1)) + each(4, (x) => P.pile(r, x, R(140, 240), R(60, 110))) },
             { f: 0.6, c: '#3c1b47', d: P.ridge(r, 5, 12, 50) + each(4, (x) => P.palm(r, x, R(180, 260), 1.6)) + each(4, (x) => P.pile(r, x, R(90, 170), R(36, 70)) + P.circ(x + 70, -15, 15)) }
           ]
+        },
+        {
+          ...aurora(seed, stars)
         },
         {
           sky: ['#1f7f93', '#86e0c0', '#f4ffd4'], sun: { x: 0.3, y: -300, r: 46, c: '#ffffe6', g: '#eaffb0' }, ground: ['#93d653', '#2c6a47', '#1c4a37'], amb: '#f2ff8a',
@@ -147,10 +185,21 @@
     };
   }
 
+  const decks = [['wreck','parade','tunnel','rocket','launch','gang'],['glide','skate','skate','glide','launch','frost'],['skyway','frog','pool','launch','tunnel','frog'],['tunnel','swarm','wreck','skyway','parade','rain'],['tires','frog','launch','parade','wreck','bed']];
   const TUT = ['duo','launch','parade','tunnel','skyway','wreck','frog','spring'];
   const MIX = ['barrel', 'bot', 'wall', 'pipe', 'pit', 'pool', 'twin', 'rock', 'coins', 'wall', 'pipe', 'pit', 'duo', 'drop', 'rocket', 'rocket', 'rain', 'spike', 'spike', 'bed', 'tire', 'tires', 'drone', 'swarm', 'gang', 'spring'];
 
-  function Gen(seed) {
+  function Gen(seed, state) {
+    if (state) {
+      this.r = rng(state.a);
+      this.x = state.x;
+      this.n = state.n;
+      this.prev = state.prev;
+      this.heart = state.heart;
+      this.star = state.star;
+      this.iceIntro = state.iceIntro;
+      return;
+    }
     this.r = rng(seed);
     this.x = 800;
     this.n = 0;
@@ -163,7 +212,8 @@
     const out = [];
     while (this.x < until) this.step(out);
     out.sort((a, b) => a.x - b.x);
-    return { items: out, end: this.x };
+    const { x, n, prev, heart, star } = this;
+    return { items: out, end: x, state: { x, n, prev, heart, star, iceIntro: this.iceIntro, a: this.r.state() } };
   };
 
   Gen.prototype.step = function (out) {
@@ -171,10 +221,13 @@
     let k = this.n < TUT.length ? TUT[this.n] : MIX[(r() * MIX.length) | 0];
     if (this.n >= TUT.length && k === this.prev) k = MIX[(r() * MIX.length) | 0];
     if (this.n >= TUT.length && r()<.68) {
-      const decks = [['wreck','parade','tunnel','rocket','launch','gang'],['skyway','frog','pool','launch','tunnel','frog'],['tunnel','swarm','wreck','skyway','parade','rain'],['tires','frog','launch','parade','wreck','bed']];
-      const deck = decks[Math.floor(x/7600)%4];
+      const deck = decks[Math.floor(x/7600)%decks.length];
       k = deck[Math.floor(r()*deck.length)];
       if(k===this.prev) k = r()<.5?'twin':'duo';
+    }
+    if (x >= 7600 && x < 15200 && !this.iceIntro) {
+      k = 'frost';
+      this.iceIntro = true;
     }
     this.prev = k;
     this.n++;
@@ -194,7 +247,19 @@
       this.star = 8 + ((r() * 4) | 0);
       put('star', x - v * 0.42, { y: 60 });
     }
-    if (k === 'launch') {
+    if (k === 'frost' || k === 'skate' || k === 'glide') {
+      if (k !== 'glide') {
+        put('bot', x + 86, { frost: 'crab' });
+        arc(x);
+        len = .55*v;
+      }
+      if (k !== 'skate') {
+        const at = x + (k === 'frost' ? 1.4*v : 0);
+        put('bot', at + 85, { frost: 'owl' });
+        row(at - .26*v, at + .32*v, 15);
+        len = at - x + .5*v;
+      }
+    } else if (k === 'launch') {
       put('spring',x);
       put('pit',x+.13*v,{w:Math.round(.65*v)});
       for(let i=1;i<11;i++){const t=i*.09;put('coin',x+v*t,{y:Math.round(38+640*t-648*t*t)});}
@@ -313,12 +378,10 @@
   root.SD = { TW, rng, speedAt, scene, Gen };
 
   if (typeof document === 'undefined') {
-    let gen = null;
     root.onmessage = function (e) {
       const m = e.data;
       if (m.t === 'scene') root.postMessage({ id: m.id, data: scene(m.seed) });
-      else if (m.t === 'reset') gen = new Gen(m.seed);
-      else if (m.t === 'more' && gen) root.postMessage({ id: m.id, data: gen.more(m.until) });
+      else if (m.t === 'more') root.postMessage({ id: m.id, data: new Gen(m.seed, m.state).more(m.until) });
     };
   }
 })(self);

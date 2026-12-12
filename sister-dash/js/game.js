@@ -30,7 +30,7 @@
   const COIN = `<svg viewBox="-13 -13 26 26"><circle r="10.5" fill="#ffd23f" stroke="${INK}" stroke-width="2.5"/><path d="${STAR}" fill="#fff6c8"/></svg>`;
 
   const waits = new Map();
-  let wk = null, wid = 0, lgen = null, lastSeed = null, sdp = null;
+  let wk = null, wid = 0, checkpoint = null, lastSeed = null, sdp = null;
   function loadSD() {
     return sdp || (sdp = new Promise((ok, no) => {
       const s = document.createElement('script');
@@ -43,9 +43,7 @@
   function local(m) {
     return loadSD().then((SD) => {
       if (m.t === 'scene') return SD.scene(m.seed);
-      if (m.t === 'reset') { lgen = new SD.Gen(m.seed); return null; }
-      if (!lgen) lgen = new SD.Gen(lastSeed || 1);
-      return lgen.more(m.until);
+      return new SD.Gen(m.seed, m.state).more(m.until);
     });
   }
   function fail() {
@@ -54,25 +52,28 @@
     wk = null;
     const list = [...waits.values()];
     waits.clear();
-    if (lastSeed != null) local({ t: 'reset', seed: lastSeed });
-    list.forEach((w) => local(w.m).then(w.ok));
+    for (const w of list) {
+      clearTimeout(w.timer);
+      local(w.m).then(w.ok);
+    }
   }
   try {
     wk = new Worker('js/worker.js');
     wk.onmessage = (e) => {
       const w = waits.get(e.data.id);
-      if (w) { waits.delete(e.data.id); w.ok(e.data.data); }
+      if (w) { clearTimeout(w.timer); waits.delete(e.data.id); w.ok(e.data.data); }
     };
-    wk.onerror = fail;
+    wk.onerror = wk.onmessageerror = fail;
   } catch (e) { wk = null; }
   function ask(m) {
-    if (m.t === 'reset') lastSeed = m.seed;
+    if (m.t === 'reset') { lastSeed = m.seed; checkpoint = null; return; }
+    if (m.t === 'more') { m.seed = lastSeed; m.state = checkpoint; }
     if (!wk) return local(m);
-    if (m.t === 'reset') { wk.postMessage(m); return Promise.resolve(); }
     return new Promise((ok) => {
       m.id = ++wid;
-      waits.set(m.id, { m, ok });
-      wk.postMessage(m);
+      const timer = setTimeout(fail, m.t === 'scene' ? 2500 : 1100);
+      waits.set(m.id, { m, ok, timer });
+      try { wk.postMessage(m); } catch (e) { fail(); }
     });
   }
 
@@ -101,7 +102,7 @@
     os.stop(t + d + 0.02);
   }
   function music(v) {
-    if (!A.ac || A.ac.state !== 'running') return;
+    if (!A.on || !A.ac || A.ac.state !== 'running') return;
     const now = A.ac.currentTime, step = turbo > 0 || chase > 0 ? .085 : .098;
     if (A.next < now) A.next = now + 0.03;
     while (A.next < now + 0.2) {
@@ -347,8 +348,9 @@
     const shine = oval(0, 5, 340, 20, s.c, { opacity: 0.2 });
     const sun = g([rays, circ(0, 0, s.r * 2.6, `url(#gl${i})`), circ(0, 0, s.r * 1.75, s.c, { opacity: 0.1 }), circ(0, 0, s.r * 1.32, s.c, { opacity: 0.2 }), circ(0, 0, s.r, s.c), circ(-s.r * 0.2, -s.r * 0.2, s.r * 0.62, '#fff', { opacity: 0.3 }), ...spots]);
     const bloom = oval(0, -20, 640, 210, `url(#gl${i})`, { opacity: 0.6 });
+    const floor = rect(0, 0, TW * 2, Math.max(340, Math.ceil(H + TOP + 60)), `url(#gd${i})`);
     const ground = g([
-      rect(0, 0, TW * 2, 1500, `url(#gd${i})`),
+      floor,
       ...twin(() => path(scene.ground.det, b.ground[2], { opacity: 0.4 })),
       ...twin(() => g([path(scene.ground.tuft, b.ground[0], { transform: 'translate(0 11) scale(1 -1)' })])),
       rect(0, 0, TW * 2, 9, b.ground[0]), rect(0, 0, TW * 2, 3, '#fff', { opacity: 0.35 }), rect(0, 9, TW * 2, 8, '#000', { opacity: 0.2 })
@@ -357,10 +359,11 @@
     layers.forEach((l) => l.n.setAttribute('class', 'lyr'));
     ground.setAttribute('class', 'lyr');
     rays.setAttribute('class', 'lyr');
-    return { i, node, layers, ground, sun, rays, shine, bloom, s, amb: b.amb };
+    return { i, node, layers, ground, floor, sun, rays, shine, bloom, s, amb: b.amb };
   }
 
   function place(B) {
+    B.floor.setAttribute('height', Math.max(340, Math.ceil(H + TOP + 60)));
     const x = r2(B.s.x * W);
     T(B.sun, `translate(${x} ${r2(Math.max(B.s.y, TOP + B.s.r * 1.7))})`);
     T(B.shine, `translate(${x} 0)`);
@@ -398,6 +401,7 @@
     light();
   }
 
+  let pendingBiome = -1;
   function warm(i) {
     if (old || fade < 1 || !bio || bio.i === i || (pre && pre.i === i)) return;
     if (pre) pre.node.remove();
@@ -406,6 +410,7 @@
     pre.node.setAttribute('class', 'warm');
     bgRoot.appendChild(pre.node);
     place(pre);
+    drawBg(pre);
   }
 
   function drawBg(B) {
@@ -455,13 +460,16 @@
     if (n) n.classList.add('hint');
   }
 
+  const recycled = [[], [], []];
   function burst(x, y, col, n, sp, dv) {
     const soft = col === DUST;
     for (let i = 0; i < n && parts.length < 90; i++) {
       const a = Math.random() * TAU, s = sp * (0.4 + Math.random() * 0.8);
-      const nd = soft ? circ(0, 0, 4.5, col) : i % 3 === 1 ? path(SPARK, '#fff') : rect(-3, -3, 6, 6, col, { rx: 1.5 });
+      const bin = soft ? 0 : i % 3 === 1 ? 1 : 2;
+      const nd = recycled[bin].pop() || (soft ? circ(0, 0, 4.5, col) : bin === 1 ? path(SPARK, '#fff') : rect(-3, -3, 6, 6, col, { rx: 1.5 }));
+      if (bin === 2) nd.setAttribute('fill', col);
       front.appendChild(nd);
-      parts.push({ n: nd, x, y, soft, k: 0.7 + Math.random() * 0.8, vx: Math.cos(a) * s + (dv == null ? 220 : dv), vy: soft ? -Math.abs(Math.sin(a)) * s * 0.5 - 12 : -Math.abs(Math.sin(a)) * s - 80, t: 0, life: 0.45 + Math.random() * 0.35, r: Math.random() * 360 });
+      parts.push({ n: nd, x, y, soft, bin, k: 0.7 + Math.random() * 0.8, vx: Math.cos(a) * s + (dv == null ? 220 : dv), vy: soft ? -Math.abs(Math.sin(a)) * s * 0.5 - 12 : -Math.abs(Math.sin(a)) * s - 80, t: 0, life: 0.45 + Math.random() * 0.35, r: Math.random() * 360 });
     }
   }
 
@@ -484,7 +492,9 @@
       p.t += dt;
       if (p.t >= p.life) {
         p.n.remove();
-        parts.splice(i, 1);
+        if (p.bin != null && recycled[p.bin].length < 48) recycled[p.bin].push(p.n);
+        parts[i] = parts[parts.length - 1];
+        parts.pop();
         continue;
       }
       const u = p.t / p.life;
@@ -503,7 +513,6 @@
     }
   }
 
-  // Clockwork junk monsters share one face rig, from ankle-biters to the chase boss.
   function chomper(color) {
     const edge = {stroke:'#301732','stroke-width':3,'stroke-linejoin':'round'};
     const eyes = [-10,9].map((x,i)=>g([circ(x,-31,10,'#fff9dc',edge),circ(x+3,-30,4,'#321632'),circ(x+4,-32,1.6,'white')]));
@@ -551,8 +560,42 @@
     }else if(cur===MI && (pl.pound||pl.rig.state==='smash'||turbo>0))burst(px+5,y,'#ffad19',3,130,0);
   }
 
+  function winterBot(o) {
+    const owl = o.frost === 'owl', edge = {stroke:'#271636','stroke-width':2.8,'stroke-linejoin':'round'};
+    const limbs = [-1,1].map(side => {
+      const wing = owl ? [
+        path('M0 0Q10 -12 25 -10Q24 -3 18 -1L22 1Q19 7 13 6Q10 13 0 8Z','#8e74ea',edge),
+        path('M4 1Q13 -6 21 -7L13 -1L16 0L7 4Z','#baf6ff')
+      ] : [
+        stroke('M-2 4L8 1L10 -6','#271636',6),
+        path('M3 -4Q-1 -13 8 -17L9 -10L16 -15Q23 -4 12 0Q6 2 3 -4Z','#ff525e',edge),
+        path('M5 -6L5 -11L8 -5Z','#ffe2a6')
+      ];
+      return g([g(wing,{transform:`scale(${side} 1)`})]);
+    });
+    o.limbs = limbs;
+    const eyes = [-9,9].map(x => g([
+      circ(x,-19,8.5,'#fff9e9',edge),circ(x-2,-18,4.6,'#2a133d'),circ(x-3,-20,1.7,'white'),
+      stroke(`M${x*1.7} -28L${x*.35} -23`,'#291535',3.5)
+    ]));
+    const shell = owl ? [
+      path('M-19 -35L-7 -30Q0 -33 7 -30L19 -35L16 -23C29 4 -27 6 -16 -23Z','#8962df',edge),
+      oval(0,-12,13,9,'#e1faff'),path('M-6 -8l3 2 3 -2 3 2 3 -2 -3 4 -3 -2 -3 2Z','#66cbee'),
+      path('M0 -38L5 -32L0 -26L-5 -32Z','#58faff',edge),...eyes,
+      path('M-5 -15L0 -18L5 -15L0 -9Z','#ffba30',edge)
+    ] : [
+      stroke('M-17 -9L-22 -3H-9M8 -9L5 -3H19','#271636',6),
+      stroke('M-22 -3H-9M5 -3H19','#baffff',2.5),
+      path('M-21 -12L-16 -25L-11 -33L-5 -28L3 -39L9 -28L16 -33L22 -13L14 -5H-15Z','#22d8e8',edge),
+      path('M-7 -24L3 -35L1 -25L12 -22Z','#edffff'),
+      ...eyes,rect(-8,-11,16,5,'#2a133d',{rx:2}),path('M-6 -11l3 4 2 -4h2l3 4 2 -4Z','#fff')
+    ];
+    o.c = g([...limbs,...shell]);
+    return g([o.c]);
+  }
+
   function spawn(o) {
-    o.n = MAKE[o.k](o);
+    o.n = o.frost ? winterBot(o) : o.goof ? g([(o.face = chomper(o.goof===2?'#90df4f':'#b18aff')).body]) : MAKE[o.k](o);
     if (HZ[o.k]) {
       (o.c || o.n).setAttribute('class', 'ob');
       if (!o.c) o.n = g([o.n]);
@@ -560,7 +603,7 @@
     if (!PICK[o.k]) T(o.n, `translate(${o.x} 0)`);
     if (o.k === 'bot') {
       o.vx = 80;
-      if(o.goof){o.face=chomper(o.goof===2?'#90df4f':'#b18aff');o.n.replaceChildren(o.face.body);}
+      if (o.frost) o.phase = 0;
     }
     if (o.k === 'drone') o.vx = 140;
     if (o.k === 'tire') {
@@ -586,6 +629,7 @@
       ask({ t: 'more', until: px + 5200 }).then((d) => {
         if (ep !== epoch) return;
         asking = false;
+        checkpoint = d.state;
         genEnd = d.end;
         for (const it of d.items) items.push(it);
       });
@@ -647,7 +691,7 @@
     const pts = BONUS[o.k] + Math.min(combo - 1, 5);
     score += pts;
     const n = o.k === 'wall' ? 3 : 1;
-    for (let i = 0; i < n; i++) burst(o.x, -22 - i * 50 - (o.k === 'drone' ? 36 : o.lo || 0), DEBRIS[o.k], 7, 260);
+    for (let i = 0; i < n; i++) burst(o.x, -22 - i * 50 - (o.k === 'drone' ? 36 : o.lo || 0), o.frost === 'crab' ? '#67faff' : DEBRIS[o.k], 7, 260);
     burst(o.x, -40, '#fff6c8', 4, 200);
     ring(o.x, -40, '#fff', 80);
     ring(o.x, -40, DEBRIS[o.k], 50);
@@ -1010,7 +1054,8 @@
   function pause(on) {
     if (mode !== 'play' || on === paused) return;
     paused = on;
-    if (!on) return;
+    stage.classList.toggle('resting', on);
+    if (!on) { last = performance.now(); schedule(); return; }
     saveBest();
     P[cur].hold = {};
     actBtn.classList.remove('down');
@@ -1027,7 +1072,21 @@
     for (const o of live) {
       if (o.gone) continue;
       const dx = o.x - px;
-      if (o.k === 'bot') {
+      if (o.frost) {
+        const owl = o.frost === 'owl';
+        o.phase += dt;
+        const beat = Math.sin(o.phase * (owl ? 16 : 10));
+        o.vx = owl ? 94 : 42 + 104 * clamp(1 - dx / 360, 0, 1);
+        o.x -= o.vx * dt;
+        o.lo = owl ? 36 + 6 * Math.sin(o.phase * 4) : 0;
+        o.hi = o.lo + 34;
+        T(o.n, `translate(${r2(o.x)} 0)`);
+        T(o.c, `translate(0 ${r2(-o.lo)}) rotate(${r2(beat * 4)} 0 -15)`);
+        for (let i = 0; i < 2; i++) {
+          const side = i * 2 - 1;
+          T(o.limbs[i], `translate(${side * 16} -15) rotate(${r2(owl ? side * beat * 37 : beat * 18)})`);
+        }
+      } else if (o.k === 'bot') {
         o.x -= o.vx * dt;
         T(o.n, `translate(${r2(o.x)} 0) rotate(${r2(5 * Math.sin(time * 15))})`);
         if(o.face){
@@ -1150,14 +1209,33 @@
     setAct();
     const bn = scene.biomes.length, bi = Math.floor(px / 7600);
     setBiome(bi % bn);
-    if (px - bi * 7600 > 6300) warm((bi + 1) % bn);
+    const next = (bi + 1) % bn;
+    if (px - bi * 7600 > 4700 && !biomeCache[next] && pendingBiome !== next) {
+      pendingBiome = next;
+      const prepare = () => {
+        if (!biomeCache[next]) biomeCache[next] = buildBiome(next);
+        pendingBiome = -1;
+      };
+      if (window.requestIdleCallback) window.requestIdleCallback(prepare, { timeout: 800 });
+      else setTimeout(prepare, 20);
+    }
+    if (px - bi * 7600 > 6300) warm(next);
   }
 
+  let frame = 0;
+  function schedule() {
+    if (!frame && !paused && !document.hidden && scene) frame = requestAnimationFrame(tick);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { cancelAnimationFrame(frame); frame = 0; }
+    else { last = performance.now(); schedule(); }
+  });
   function tick(now) {
-    requestAnimationFrame(tick);
-    let dt = Math.min(0.05, (now - last) / 1000 || 0);
+    frame = 0;
+    if (paused || document.hidden) return;
+    schedule();
+    let dt = clamp((now - last) / 1000, 0, .05);
     last = now;
-    if (!scene || paused) return;
     if (freeze > 0) {
       freeze -= dt;
       dt *= 0.06;
@@ -1198,10 +1276,7 @@
     T(front, w);
     drawBg(bio);
     if (old) drawBg(old);
-    if (pre) {
-      drawBg(pre);
-      T(pre.rays, `rotate(${r2(time * 3)})`);
-    }
+
     if (fade < 1) {
       fade = Math.min(1, fade + dt / 1.5);
       blend = fade * fade * (3 - 2 * fade);
@@ -1219,9 +1294,11 @@
         light();
       }
     }
+    if (mode === 'play') {
     T(coinSpin, `scale(${r2(Math.cos(time * 5))} 1)`);
     T(heartBeat, `scale(${r2(1.5 + 0.14 * Math.sin(time * 8))})`);
     T(starSpin, `rotate(${r2(14 * Math.sin(time * 6))}) scale(${r2(1 + 0.12 * Math.sin(time * 9))})`);
+    }
     T(bio.rays, `rotate(${r2(time * 3)})`);
     if (old) T(old.rays, `rotate(${r2(time * 3)})`);
     T(fore, `translate(${r2(-((scroll * 1.6) % TW))} ${r2(H + TOP + 16)})`);
@@ -1381,14 +1458,12 @@
     layout();
     fore.append(path(sc.fore, '#0d0710'), path(sc.fore, '#0d0710', { transform: `translate(${TW} 0)` }));
     setBiome(0);
-    sc.biomes.forEach((_, i) => setTimeout(() => biomeCache[i] || (biomeCache[i] = buildBiome(i)), 250 + i * 150));
+
     P.forEach((p, i) => (ax[i] = W / 2 + (i - 1) * 92));
     setAct();
     hud();
     if (AUTO) start();
+    last = performance.now();
+    schedule();
   });
-  setTimeout(() => {
-    if (!scene) fail();
-  }, 2500);
-  requestAnimationFrame(tick);
 })();
