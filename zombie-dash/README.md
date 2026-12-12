@@ -2,15 +2,22 @@
 
 One-button endless runner for a small child. A cute zombie girl auto-runs through a dusk city, turns everyone she touches into zombies and grows a horde. No shooting, no game over.
 
+## Current build
+Open `index.html` at the project root. No deployment or public URL configured here. Saves remain in localStorage (`dash:zombie`, data fields bi, n, pts); sound uses `zd_mute`. No server data.
+
+The top-left location button cycles the starting area. The eight-stage loop is Zombie City → Old Victorian → Robot Future → Desert Dunes → Fun Fair → Scrap Factory → Snowy Ruins → Vampire Town. The new areas have IDs 6 and 7, preserving earlier save IDs. The first orb in either new world favors its matching transformation if not already seen this session. Vampire flaps on every tap and recruits with orbiting bats. Cyborg pulses on tap with a short recharge. The other six powers remain available. A late tap just before landing after a flip queues the next jump.
+
+The animated title parade previews the selected skyline. Tap the play button, the scene, or press Space. The title does not advance progress. New effects include trails, landing rings and transformation sounds. Remaining checks: mobile and desktop playtesting, offline installation and the complete world loop. Older release notes below describe earlier versions.
+
 ## Entry
 - `index.html` - page shell: the canvas and the sound button
 - `js/main.js` - main thread: input, WebAudio sound and music, worker start-up, resize, font handoff, fallback
 - `js/worker.js` - worker bridge: receives taps, resizes, pause/resume and loaded progress, sends sound events, state and progress back
 - `js/dash.js` - shared pause panel, autosave and hub link (identical in every game folder)
 - `js/game.js` - the game itself (logic and drawing); runs inside the worker, or on the main thread when the browser has no OffscreenCanvas
-- `manifest.webmanifest`, `sw.js`, `icons/` - install to the home screen and play offline
+- `manifest.webmanifest`, `sw.js`, `images/` - install to the home screen and play offline
 - `fonts/` - Fredoka Bold (latin) served locally, with its SIL Open Font License
-- `smoke.html`, `preview.html` - development only, leave them out of the published folder. `preview.html` calls `game.dev()` to jump straight to the Scrap Factory with the Zombie Train
+- Development previews and smoke harness are omitted from this build.
 
 ## Controls
 - Tap / click / Space / Arrow Up: jump (tap again in the air for a flip double jump)
@@ -63,7 +70,7 @@ One-button endless runner for a small child. A cute zombie girl auto-runs throug
 - A hit knocks the leader into a tumble with a knocked-out face, the whole horde jumps in shock, the counter turns pink, with an impact star, short slow motion and a call-out
 - Action feel: camera follows high jumps and rooftops, comic speed lines on powers, rides, impacts and hits, fast foreground bushes, glowing road edge, additive sparkle and ring particles, combo counter (`x7`) with praise words every 5 in a row
 - Sky: moon with a blinking face, shooting stars
-- `fonts/fredoka-700.woff2` and `manifest.webmanifest` were not in the upload and were added again; the three uploaded icons are in `icons/`
+- `fonts/fredoka-700.woff2` and `manifest.webmanifest` were not in the upload and were added again; the three uploaded icons are in `images/`
 
 ## Factory, train and stakes pass
 - New area `SCRAP FACTORY!` (fourth biome, now the second one you reach, about 26 s in): sawtooth factories, chimneys with smoke, cranes, barrels, sandbags, a giant gear, warm sunset palette, drifting embers, hazard-stripe road edge, molten pits. Its enemies are helmeted soldiers and hard-hat workers, a cartoon tank (replaces the car), barrel stacks with a flame (replace the barrier) and a small helicopter that grabs zombies (replaces the bird)

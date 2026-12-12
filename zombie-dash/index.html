@@ -13,8 +13,8 @@
 <meta property="og:title" content="Zombie Dash">
 <meta property="og:description" content="A one-button endless runner for little kids. Grow a zombie horde, no shooting, no game over.">
 <title>Zombie Dash</title>
-<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="images/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 @font-face{font-family:Fredoka;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/fredoka-700.woff2) format('woff2')}
@@ -30,10 +30,24 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh;cursor:pointer}
 #snd.off{background:rgba(255,255,255,.08);color:rgba(255,255,255,.55)}
 #snd.off .w{display:none}
 #snd.off .x{display:block}
+button{font:700 18px Fredoka,system-ui;color:white;cursor:pointer;touch-action:manipulation}
+#world,#snd,#pau{position:fixed;top:max(22px,env(safe-area-inset-top));background:linear-gradient(#693dae,#402179);border:3px solid #ab84ee;box-shadow:0 4px #220e48,0 0 0 2px #241040,inset 0 -4px #35186b;transition:transform .17s,filter .17s}
+#snd{right:max(24px,env(safe-area-inset-right))}#pau{right:calc(max(24px,env(safe-area-inset-right)) + 65px)}
+#world{left:max(24px,env(safe-area-inset-left));border-radius:30px;display:flex;height:50px;align-items:center;gap:10px;padding:0 17px 3px 12px;letter-spacing:.4px;text-shadow:0 2px #32165b;text-transform:uppercase}
+#play{position:fixed;left:50%;top:87%;translate:-50% -50%;display:flex;align-items:center;justify-content:center;gap:.48em;padding:0 1.1em .06em;height:2.18em;white-space:nowrap;font-size:clamp(23px,min(4.75vh,7vw),48px);letter-spacing:.015em;text-shadow:0 .08em #bb1c62;background:linear-gradient(#ff90c1,#ff4996 48%,#ff287c 49%,#fa3883);border:.1em solid #fff3fd;border-radius:2em;box-shadow:inset 0 .1em #ffc2e4,0 .15em #b11257,0 .16em 0 .12em #230e42,0 .34em .3em #12083299;animation:bob 2s ease-in-out infinite;transition:scale .15s,filter .15s}
+#play svg{width:.84em;height:.94em;filter:drop-shadow(0 .07em #bb1c62)}
+@keyframes bob{50%{transform:translateY(-4px)}}
+#play:hover{scale:1.05}#play:active{scale:.93}button:hover{filter:brightness(1.15)}#world:active{transform:scale(.94)}
+body.playing #play,body.playing #world,.paused #world,.paused #play{display:none}
+@media(min-aspect-ratio:19/18){#play{top:88%}}
+@media(max-width:660px),(max-height:470px){#world,#snd,#pau{top:max(12px,env(safe-area-inset-top));height:42px;border-width:2px}#world{font-size:14px;gap:5px;left:12px;padding:0 10px 2px}#snd,#pau{width:42px;right:12px}#pau{right:64px}#snd svg,#pau svg{width:22px}}
+@media(max-height:470px){#play{font-size:5.2vh}}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Zombie Dash game. Tap or press space to jump."></canvas>
+<button id="world" aria-label="Change starting location" type="button"><svg viewBox="0 0 24 24" width="23" height="23" fill="#a1fe59"><path fill-rule="evenodd" d="M12 23S3 14 3 9a9 9 0 0 1 18 0c0 5-9 14-9 14M12 5a4 4 0 1 0 0 8 4 4 0 1 0 0-8"/></svg><span aria-live="polite">Zombie City</span><svg width="12" height="18" viewBox="0 0 12 18"><path d="M3 3l6 6-6 6" fill="none" stroke="white" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+<button id="play" type="button"><svg viewBox="0 0 32 36"><path fill="white" d="M2 6Q2 0 8 3L29 15Q33 18 29 21L8 33Q2 36 2 30Z"/></svg>TAP TO PLAY</button>
 <button id="pau" type="button" aria-label="Pause game"><svg viewBox="0 0 24 24" fill="currentColor"><path class="a" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="b" d="M8 5v14l11-7z"/></svg></button>
 <button id="snd" type="button" aria-label="Toggle sound">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">

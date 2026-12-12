@@ -54,6 +54,9 @@ const sfx={
   horn(){tone(311,.5,'sawtooth',.1);tone(392,.5,'sawtooth',.08);tone(466,.45,'square',.04);noise(.4,.1,2500,900,0,'highpass',1)},
   gang(){tone(196,.16,'sawtooth',.09);tone(175,.24,'sawtooth',.09,0,.17)},
   nom:i=>{tone(300+(i||0)*45,.1,'square',.08,130);noise(.07,.1,1600,500)},
+  flap(){tone(420,.24,'sine',.18,1240);noise(.18,.08,800,2400)},
+  pulse(){tone(200,.31,'triangle',.31,50);tone(1250,.18,'sine',.13,200);tone(680,.14,'sine',.12,140,.09)},
+  biome(){[523,659,784,1046].forEach((f,i)=>tone(f,.26,'triangle',.17,0,i*.065))},
   burp(){tone(150,.55,'sawtooth',.2,52);tone(98,.5,'square',.09,46,.05);noise(.45,.1,520,140)}
 };
 function play(n,a,b){const f=sfx[n];if(f)f(a,b)}
@@ -76,7 +79,7 @@ const FFA=/Android/.test(navigator.userAgent)&&/Firefox/.test(navigator.userAgen
 const dims=()=>({w:window.innerWidth,h:window.innerHeight,dpr:Math.min(window.devicePixelRatio||1,FFA?1:2)});
 const localHost={
   sfx:(n,a,b)=>play(n,a,b),
-  state:(s,k,p)=>{st.started=s;st.tier=k;st.power=p},
+  state:(s,k,p)=>{document.body.classList.toggle('playing',s);st.started=s;st.tier=k;st.power=p},
   prog:o=>{prog=o},
   warm:()=>document.body.setAttribute('data-warm','1')
 };
@@ -121,7 +124,7 @@ function runWorker(){
   w.onmessage=e=>{
     const m=e.data;
     if(m.t==='sfx'){for(const q of m.q)play(q[0],q[1],q[2])}
-    else if(m.t==='state'){st.started=m.s;st.tier=m.k;st.power=m.p}
+    else if(m.t==='state'){document.body.classList.toggle('playing',m.s);st.started=m.s;st.tier=m.k;st.power=m.p}
     else if(m.t==='prog')prog=m.o;
     else if(m.t==='warm')document.body.setAttribute('data-warm','1');
     else if(m.t==='ready')ready=true;
@@ -134,6 +137,15 @@ function runWorker(){
   sendFont(w);
 }
 
+const picker=document.querySelector('#world'),playButton=document.querySelector('#play'),worlds=['Zombie City','Vampire Town','Snowy Ruins','Scrap Factory','Desert Dunes','Fun Fair','Old Victorian','Robot Future'],order=[0,6,7,4,5,3,2,1];
+let choice=0;
+picker.onclick=()=>{
+  if(paused||st.started||(!local&&!worker))return;
+  initAudio();choice=(choice+1)%order.length;const b=order[choice];picker.querySelector('span').textContent=worlds[b];
+  if(worker)worker.postMessage({t:'world',b});else local.world(b);
+  picker.blur();
+};
+playButton.onclick=()=>{if(!paused&&!st.started)press()};
 function press(){
   initAudio();
   if(worker)worker.postMessage({t:'press'});else if(local)local.press();
@@ -161,7 +173,7 @@ window.addEventListener('pointerdown',e=>{
 });
 pb.addEventListener('click',()=>{if(paused||performance.now()-lastTap>350)Dash.toggle()});
 window.addEventListener('keydown',e=>{
-  if(e.repeat)return;
+  if(e.repeat||e.target===picker||e.target===playButton)return;
   if(e.key==='m'||e.key==='M'){sb.dispatchEvent(new Event('pointerdown'));return}
   if(e.key==='p'||e.key==='P'||e.key==='Escape'){Dash.toggle();return}
   if(e.key===' '||e.key==='ArrowUp'||e.key==='Enter'||e.key==='w'){e.preventDefault();if(paused)Dash.resume();else press()}
@@ -171,6 +183,7 @@ sb.addEventListener('pointerdown',e=>{
   try{localStorage.setItem('zd_mute',muted?'1':'0')}catch(x){}
   initAudio();if(master)master.gain.value=muted?0:.55;sb.classList.toggle('off',muted);
 });
+sb.onclick=e=>{if(e.detail===0)sb.dispatchEvent(new Event('pointerdown'))};
 [sb,pb].forEach(b=>b.addEventListener('keydown',e=>e.stopPropagation()));
 document.addEventListener('contextmenu',e=>e.preventDefault());
 

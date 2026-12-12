@@ -29,6 +29,7 @@ self.onmessage=e=>{
   }
   else if(m.t==='font')addFont(m.buf);
   else if(!game)return;
+  else if(m.t==='world')game.world(m.b);
   else if(m.t==='press')game.press();
   else if(m.t==='resize')game.resize(m.w,m.h,m.dpr);
   else if(m.t==='vis')game.setRunning(m.v);

@@ -1,16 +1,1 @@
-{
-  "name": "Zombie Dash",
-  "short_name": "Zombie Dash",
-  "description": "A one-button endless runner for little kids. Grow a zombie horde, no shooting, no game over.",
-  "start_url": "./",
-  "scope": "./",
-  "display": "fullscreen",
-  "orientation": "any",
-  "background_color": "#160a3a",
-  "theme_color": "#160a3a",
-  "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
-  ]
-}
+{"name":"Zombie Dash","short_name":"Zombie Dash","start_url":"./","display":"fullscreen","background_color":"#160a3a","theme_color":"#160a3a","icons":[{"src":"images/icon-192.png","type":"image/png","sizes":"192x192"},{"src":"images/icon-512.png","type":"image/png","sizes":"512x512"}]}
