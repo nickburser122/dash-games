@@ -1,13 +1,20 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; overflow: hidden; background: #120c10; font-family: 'Bungee', 'Arial Black', system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; overscroll-behavior: none; }
 #stage { position: fixed; inset: 0; overflow: hidden; --ink: #2a1a16; }
-#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: saturate(1.16) contrast(1.05); will-change: transform; }
+#game { position: absolute; inset: 0; width: 100%; height: 100%; display:block;will-change:transform}
+#viewport{position:absolute;inset:0;filter:saturate(1.16) contrast(1.05);will-change:transform}
 #game.gpu .lyr { will-change: transform; }
 #game.gpu .warm { will-change: opacity; }
 #stage.resting::after { animation-play-state: paused; }
 #stage::after { content: ''; position: absolute; inset: -150px; pointer-events: none; mix-blend-mode: overlay; opacity: 0.42; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='2.2 0.5 0.5 0 -1.1 0.5 2.2 0.5 0 -1.1 0.5 0.5 2.2 0 -1.1 0 0 0 0 1'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>"); animation: grain 0.6s steps(1) infinite; }
 @keyframes grain { 0% { transform: translate(0, 0); } 17% { transform: translate(-70px, 40px); } 33% { transform: translate(50px, -90px); } 50% { transform: translate(-110px, -30px); } 67% { transform: translate(90px, 80px); } 83% { transform: translate(-30px, 120px); } }
-#glow { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0.55; will-change: transform; background: radial-gradient(circle at var(--sx, 70%) var(--sy, 30%), var(--sc, #ff8f4f) 0%, rgba(0, 0, 0, 0) 62%); }
+#glow { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0.55; will-change: transform; }
+#scenery,#scenery>div,#scenery svg,#glow>div{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#scenery{overflow:hidden}
+#scenery>div,#glow>div{will-change:opacity;overflow:hidden}
+#scenery svg{overflow:visible}
+#scenery svg[style]{will-change:transform}
+#glow>div{background: radial-gradient(circle at var(--sx, 70%) var(--sy, 30%), var(--sc, #ff8f4f) 0%, rgba(0, 0, 0, 0) 62%); }
 .kid .lift { filter: drop-shadow(1.6px -1.4px 0 var(--rim, #fff6dc)) drop-shadow(-1.1px 1.7px 0 rgba(42, 26, 22, 0.6)); }
 .ob { filter: drop-shadow(1.5px -1.5px 0 var(--rim, #fff6dc)) drop-shadow(-1.2px 1.8px 0 rgba(42, 26, 22, 0.6)); }
 .pop { font: 26px 'Bungee', 'Arial Black', sans-serif; text-anchor: middle; stroke: #2a1a16; stroke-width: 6px; paint-order: stroke; stroke-linejoin: round; }

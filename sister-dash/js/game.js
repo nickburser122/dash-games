@@ -136,13 +136,19 @@
     turbo: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.1, { at: i * 0.05 }))
   };
 
-  const defs = el('defs'), bgRoot = g(), back = g(), actors = g(), front = g(), motes = g(), fore = g(null, { opacity: 0.62, class: 'lyr' });
+  const defs = el('defs'), bgRoot = document.createElement('div'), back = g(), actors = g(), front = g(), motes = g(), fore = g(null, { opacity: 0.62, class: 'lyr' });
   const lines = g(Array.from({ length: 9 }, () => rect(0, 0, 110, 3, '#fff', { rx: 1.5, opacity: 0.55 })), { display: 'none' });
   const warn = g([path('M0 -30L28 20H-28Z', '#ff5a4f', { stroke: '#fff', 'stroke-width': 5, 'stroke-linejoin': 'round' }), rect(-3.5, -12, 7, 17, '#fff', { rx: 3 }), circ(0, 12, 4, '#fff')], { display: 'none' });
   const glow = document.createElement('div');
   glow.id = 'glow';
   stage.insertBefore(glow, $('grit'));
-  svg.append(defs, bgRoot, back, actors, front, motes, lines, fore, warn);
+  bgRoot.id = 'scenery';
+  bgRoot.setAttribute('aria-hidden','true');
+  const viewport=document.createElement('div');
+  viewport.id='viewport';
+  svg.before(viewport);
+  viewport.append(bgRoot,svg);
+  svg.append(defs, back, actors, front, motes, lines, fore, warn);
   const coinSpin = g([circ(0, 0, 11, '#ffd23f', { stroke: '#c9860f', 'stroke-width': 2.5 }), circ(0, 0, 7.6, 'none', { stroke: '#fff3b0', 'stroke-width': 1.2, opacity: 0.75 }), path(STAR, '#fff6c8'), circ(-4.6, -5.4, 1.9, '#fff', { opacity: 0.9 })]);
   const heartBeat = g([path(HEART, '#ff4d6d', { stroke: '#fff', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }), circ(-6, -7, 2.2, '#fff', { opacity: 0.8 })]);
   const starSpin = g([circ(0, 0, 25, '#fff6c8', { opacity: 0.35 }), path(K.starPath(5, 19, 9), '#ffd23f', { stroke: '#fff', 'stroke-width': 3, 'stroke-linejoin': 'round' }), circ(-4, -6, 2.6, '#fff')]);
@@ -355,16 +361,44 @@
       ...twin(() => g([path(scene.ground.tuft, b.ground[0], { transform: 'translate(0 11) scale(1 -1)' })])),
       rect(0, 0, TW * 2, 9, b.ground[0]), rect(0, 0, TW * 2, 3, '#fff', { opacity: 0.35 }), rect(0, 9, TW * 2, 8, '#000', { opacity: 0.2 })
     ]);
-    const node = g([rect(0, -4000, TW, 4100, `url(#sk${i})`), sun, ...layers.flatMap((l, j) => (j === 1 && j < layers.length - 1 ? [l.n, bloom] : [l.n])), ground, shine]);
-    layers.forEach((l) => l.n.setAttribute('class', 'lyr'));
-    ground.setAttribute('class', 'lyr');
-    rays.setAttribute('class', 'lyr');
-    return { i, node, layers, ground, floor, sun, rays, shine, bloom, s, amb: b.amb };
+    const node = document.createElement('div'), sheets = [];
+    const sheet = (...children) => {
+      const n = el('svg',{preserveAspectRatio:'none'},children);
+      sheets.push(n);
+      node.appendChild(n);
+      return n;
+    };
+    const sky=rect(0,TOP,W,Math.max(2,1-TOP),`url(#sk${i})`);
+    sheet(sky);
+    const beams=sheet(rays);
+    sheet(sun);
+    layers.forEach((l,j)=>{
+      l.sheet = sheet(l.n);
+      if(j===1) sheet(bloom);
+    });
+    const road = sheet(ground);
+    sheet(shine);
+    const halo = document.createElement('div');
+    halo.style.setProperty('--sc',s.g);
+    halo.style.setProperty('--sx',100*s.x+'%');
+    return { i, node, layers, road, sheets, halo, sky, floor, sun, rays:beams, shine, bloom, s, amb: b.amb };
   }
 
   function place(B) {
+    const view = `0 ${r2(TOP)} ${r2(W)} ${r2(H)}`;
+    if(B.view===view) return;
+    B.view=view;
+    B.sky.setAttribute('width',W+1);
+    B.sky.setAttribute('y',TOP-1);
+    B.sky.setAttribute('height',Math.max(2,2-TOP));
+    for(const n of B.sheets) n.setAttribute('viewBox',view);
+    B.halo.style.setProperty('--sy',100*(Math.max(B.s.y,TOP+B.s.r*1.7)-TOP)/H+'%');
     B.floor.setAttribute('height', Math.max(340, Math.ceil(H + TOP + 60)));
     const x = r2(B.s.x * W);
+    B.rays.style.transformOrigin='0 0';
+    B.rays.style.left=100*B.s.x+'%';
+    B.rays.style.top=B.halo.style.getPropertyValue('--sy');
+    B.rays.setAttribute('viewBox',`0 0 ${r2(W)} ${r2(H)}`);
     T(B.sun, `translate(${x} ${r2(Math.max(B.s.y, TOP + B.s.r * 1.7))})`);
     T(B.shine, `translate(${x} 0)`);
     T(B.bloom, `translate(${x} 0)`);
@@ -373,28 +407,28 @@
   function light() {
     if (!bio) return;
     const a = old || bio, t = old ? blend : 1;
-    const sy = (B) => ((Math.max(B.s.y, TOP + B.s.r * 1.7) - TOP) / H) * 100;
-    glow.style.setProperty('--sx', r2((a.s.x + (bio.s.x - a.s.x) * t) * 100) + '%');
-    glow.style.setProperty('--sy', r2(sy(a) + (sy(bio) - sy(a)) * t) + '%');
-    glow.style.setProperty('--sc', mix(a.s.g, bio.s.g, t));
-    stage.style.setProperty('--rim', mix(mix(a.s.c, bio.s.c, t), '#ffffff', 0.35));
+    const rim = mix(mix(a.s.c, bio.s.c, t), '#ffffff', 0.35);
+    actors.style.setProperty('--rim',rim);
+    back.style.setProperty('--rim',rim);
     motes.setAttribute('fill', mix(a.amb, bio.amb, t));
   }
 
   function setBiome(i) {
     if (bio && bio.i === i) return;
     if (old) {
-      old.node.remove();
-      bio.node.setAttribute('opacity', 1);
+      old.node.remove(); old.halo.remove();
+      bio.node.style.opacity = bio.halo.style.opacity = 1;
     }
     old = bio;
     bio = biomeCache[i] || (biomeCache[i] = buildBiome(i));
-    if (pre && pre !== bio) pre.node.remove();
+    if (pre && pre !== bio) {pre.node.remove();pre.halo.remove();}
     pre = null;
     if (old) old.node.removeAttribute('class');
+    if (old && i===2) announce('Ember Caldera!');
     fade = blend = old ? 0 : 1;
     lit = -1;
-    bio.node.setAttribute('opacity', fade);
+    bio.node.style.opacity = bio.halo.style.opacity = fade;
+    if(!bio.halo.parentNode) glow.appendChild(bio.halo);
     if (old) bio.node.setAttribute('class', 'warm');
     if (bio.node.parentNode !== bgRoot || bio.node.nextSibling) bgRoot.appendChild(bio.node);
     place(bio);
@@ -404,9 +438,10 @@
   let pendingBiome = -1;
   function warm(i) {
     if (old || fade < 1 || !bio || bio.i === i || (pre && pre.i === i)) return;
-    if (pre) pre.node.remove();
+    if (pre) {pre.node.remove();pre.halo.remove();}
     pre = biomeCache[i] || (biomeCache[i] = buildBiome(i));
-    pre.node.setAttribute('opacity', 0);
+    pre.node.style.opacity = pre.halo.style.opacity = '.004';
+    glow.appendChild(pre.halo);
     pre.node.setAttribute('class', 'warm');
     bgRoot.appendChild(pre.node);
     place(pre);
@@ -414,8 +449,9 @@
   }
 
   function drawBg(B) {
-    for (const l of B.layers) T(l.n, `translate(${r2(-((scroll * l.f) % TW))} 0)`);
-    T(B.ground, `translate(${r2(-(scroll % TW))} 0)`);
+    const offset = f => `translate3d(${-100*((scroll*f)%TW)/W}%,0,0)`;
+    for(const l of B.layers) l.sheet.style.transform = offset(l.f);
+    B.road.style.transform = offset(1);
   }
 
   function layout() {
@@ -431,7 +467,7 @@
     gpuT = setTimeout(() => svg.classList.add('gpu'), 150);
     if (!scene) return;
     for (const b of scene.biomes) b.gs.setAttribute('y1', r2(TOP));
-    for (const B of [bio, old]) if (B) place(B);
+    for (const B of [bio, old, pre]) if (B) place(B);
     light();
   }
 
@@ -520,9 +556,69 @@
     const body = g([path('M-22 -20L-30 -30L-19 -28L-21 -40L-10 -29L0 -46L5 -27L18 -40L16 -29L28 -26L21 -15Z','#ff9841',edge),rect(-23,-32,46,29,color,{rx:9,...edge}),rect(-19,-22,39,18,'#351735',{rx:5}),path('M-16 -22l5 7 4 -7 6 6 4 -6 5 8 5 -8','#fff8eb'),oval(5,-9,9,4,'#fa5283'),jaw,...eyes]);
     return {body,jaw};
   }
-  const boss = chomper('#ff554f');
-  actors.insertBefore(boss.body, actors.firstChild); K.vis(boss.body,false);
-  let chase=0, rush=0, nextEvent=6900, clean=true, pulse=0, trail=0, message=0;
+  const hunters=[chomper('#ff554f'),chomper('#9946e8'),chomper('#21cbb7')];
+  const names=['Scrapzilla','Nightwing','Turbo Rex'];
+  const fins=g([path('M-10 -21Q-30 -64 -58 -56Q-44 -47 -51 -26Q-33 -35 -30 -11Z','#b240eb',outlineSafe()),path('M-19 -25L-50 -49L-36 -34L-44 -31Z','#ff90dc')]);
+  function outlineSafe(){return {stroke:'#301732','stroke-width':3,'stroke-linejoin':'round'}}
+  hunters[1].body.prepend(fins);
+  const cog=g([path(K.starPath(13,34,28),'#ffd144',outlineSafe()),circ(0,0,25,'#28506c',outlineSafe()),circ(0,0,21,'#57fff6')]);
+  hunters[2].body.prepend(cog);
+  hunters.forEach(h=>{actors.insertBefore(h.body,actors.firstChild);K.vis(h.body,false);});
+  const meter=document.createElement('div');
+  meter.id='pursuit';meter.hidden=true;
+  meter.innerHTML='<span></span><b></b><div><i></i></div>';
+  stage.appendChild(meter);
+  const [label,clock,track]=meter.children;
+  let chase=0,rush=0,nextEvent=3100,clean=true,pulse=0,trail=0,message=0,hunter=0,round=0,lead=0,bonus=0,exit=0,caught=false;
+  function gain(n){if(chase>0 && lead>0)lead=Math.min(100,lead+n);}
+  function pursue(dt,pl){
+    if(px>nextEvent && turbo<=0 && ko<=0 && !fall && !chase && !exit && rush<=0){
+      const turn=round++%4;
+      if(turn===3){rush=5;announce('Gold rush!');sfx.go();}
+      else{
+        hunter=turn;chase=7;lead=81;clean=true;caught=false;bonus=.38;
+        label.textContent=names[hunter];meter.hidden=false;
+        announce('Grab coins to escape!');sfx.warn();
+      }
+      nextEvent=px+7550+Math.random()*550;
+    }
+    if(!chase && !exit)return;
+    const boss=hunters[hunter],age=7-chase;
+    if(chase){
+      const dive=hunter===1 && age%2.1>1.55;
+      const rate=hunter===0?16:hunter===1?(dive?36:12):10+age*2.5;
+      lead=Math.max(0,lead-rate*dt*(turbo>0?.48:1));
+      chase=Math.max(0,chase-dt);
+      if((bonus-=dt)<=0 && chase>1){
+        const high=hunter===1 || (hunter===2 && age<3);
+        const at=px+Math.min(W-PX-30,610);
+        for(let j=0;j<3;j++)spawn({k:'coin',x:at+j*42,y:high?90:23});
+        bonus=1.68;
+      }
+      track.firstChild.style.transform=`scaleX(${lead/100})`;
+      track.firstChild.style.background=lead<30?'#ff4266':dive?'#ffb724':'#68ffbf';
+      clock.textContent=Math.ceil(chase)+'s';
+      if(!lead || !chase){
+        caught=!lead;chase=0;exit=.55;meter.hidden=true;
+        if(caught){
+          saveBest();score=combo=comboT=0;invuln=2.4;K.op(pl.rig.el,1);pl.rig.set('hit');knock();shake=13;
+          announce('Caught! Streak lost');
+        }else{
+          const reward=clean?60:25;score+=reward;hud();sfx.turbo();announce('Escaped! +'+reward);
+        }
+      }
+    }
+    const scale=Math.min(2.65,PX/64),bob=Math.abs(Math.sin(time*8));
+    const retreat=exit?1-exit/.55:Math.max(0,1-age*2);
+    const gap=lead*.0044*PX+19+retreat*PX-(caught?26:0);
+    const y=hunter===1?-24-26*Math.cos(age*3):hunter===2?-14:-9-16*bob;
+    K.vis(boss.body,true);
+    T(boss.body,`translate(${r2(PX-gap-22*scale)} ${r2(y)}) scale(${scale})`);
+    T(boss.jaw,`translate(0 ${8*bob})`);
+    if(hunter===1)T(fins,`rotate(${30*Math.sin(time*14)} -10 -20)`);
+    if(hunter===2)T(cog,`translate(-4 -22) rotate(${time*420})`);
+    if(exit){exit=Math.max(0,exit-dt);if(!exit)K.vis(boss.body,false);}
+  }
   const banner = $('event'), starNames=['Fairy vortex!','Quake queen!','Lightning rush!'];
   function announce(text){banner.textContent=text;message=1.25;flash(banner,[{scale:'.5'},{scale:'1.12'},{scale:'1'}],260);}
   const wings = g([path('M0 0Q-65 -92 -89 -61Q-102 -30 -45 -19Q-94 -20 -78 9Q-63 34 0 0Z','#ff83c6',{stroke:'#fff5e3','stroke-width':4}),path('M-12 -4L-79 -54L-54 -23L-71 1Z','#ffe2f6')]);
@@ -534,18 +630,7 @@
     powers.forEach((n,i)=>K.vis(n,turbo>0 && i===cur));
     if(turbo>0) T(powers[cur],`translate(${PX-8} ${-pl.alt-40}) `+[`rotate(${16*Math.sin(time*23)})`,`rotate(${time*165})`,`scale(${1+.13*Math.sin(time*38)} 1)`][cur]);
     if(message>0 && (message-=dt)<=0) banner.textContent='';
-    if(px>nextEvent && turbo<=0){
-      if(nextEvent===6900 || Math.random()<.58){chase=6; clean=true; announce('Scrapzilla! Run!');sfx.warn();}
-      else {rush=5;announce('Gold rush!');sfx.go();}
-      nextEvent=px+9000+Math.random()*4900;
-    }
-    if(chase>0){
-      chase-=dt;
-      const scale=Math.min(2.7,PX/65),x=PX-60-27*scale-180*(1-Math.min(chase,6-chase,1))+Math.sin(time*6)*10+(clean?0:16);
-      K.vis(boss.body,chase>0);T(boss.body,`translate(${x} ${-9-16*Math.abs(Math.sin(time*8))}) scale(${scale})`);
-      T(boss.jaw,`translate(0 ${8*Math.abs(Math.sin(time*10))})`);
-      if(chase<=0){if(clean){score+=40;hud();sfx.turbo();}announce(clean?'Escaped! +40':'Escaped!');}
-    }
+    pursue(dt,pl);
     if(rush>0){rush-=dt;if((pulse-=dt)<=0){pulse=.28;const x=px+Math.min(W-PX,580);for(let i=0;i<3;i++)spawn({k:'coin',x:x+i*41,y:58+47*Math.sin(time*5+i*.36)});}}
     if(turbo>0 && cur===MI && (pulse-=dt)<=0){pulse=.58;quake(-30,405);shake=5;freeze=.018;}
     if((trail-=dt)>0)return;
@@ -594,8 +679,27 @@
     return g([o.c]);
   }
 
+  const outline={stroke:'#301732','stroke-width':2.8,'stroke-linejoin':'round'};
+  function wild(o){
+    const bat=o.beast==='flare', wheel=o.beast==='roller';
+    const ink='#301732',cream='#fff4cf';
+    o.fin=g([]);
+    if(bat){
+      for(const side of [-1,1])o.fin.appendChild(path('M0 -18Q16 -43 39 -36Q29 -28 34 -17Q22 -22 21 -10Q14 -15 9 -5Z','#ef5bba',{...outline,transform:`scale(${side} 1)`}));
+    }else if(wheel){
+      o.fin.append(path(K.starPath(10,25,18),'#ffba2e',outline),circ(0,0,17,'#23cac5',outline),circ(0,0,13,'#197889'));
+    }else{
+      o.fin.append(path('M-17 -10V-1H-8L-5 -10M6 -10L10 -1H19L16 -11',ink));
+    }
+    o.c=g([o.fin,wheel?null:path(bat?'M-15 -20L-19 -40L-5 -30H6L18 -40L14 -17Q19 0 0 0Q-19 0 -15 -20Z':'M-22 -10Q-26 -33 -7 -32L3 -41L6 -32L19 -35L16 -27Q31 -6 11 -5H-14Z',bat?'#8046bc':'#fa5337',outline),
+      ...[-8,5].map(x=>g([oval(x,-19,7,8,cream,outline),circ(x-2,-18,3.8,ink),circ(x-3,-20,1.3,'white')])),
+      path('M-17 -30L0 -25L13 -31L9 -26L0 -22L-13 -26Z',ink),
+      bat?path('M-8 -11H8L4 -3L0 -8L-4 -3Z',cream):wheel?path('M-9 -9L-3 -12L1 -8L6 -12L9 -8Z',cream):g([rect(-27,-16,19,12,'#ff9877',{...outline,rx:5}),circ(-22,-10,2,ink),circ(-15,-10,2,ink),path('M-8 -7Q2 -8 2 -18Q9 -5 -5 -4Z',cream,outline)])]);
+    return g([o.c]);
+  }
+
   function spawn(o) {
-    o.n = o.frost ? winterBot(o) : o.goof ? g([(o.face = chomper(o.goof===2?'#90df4f':'#b18aff')).body]) : MAKE[o.k](o);
+    o.n = o.beast ? wild(o) : o.frost ? winterBot(o) : o.goof ? g([(o.face = chomper(o.goof===2?'#90df4f':'#b18aff')).body]) : MAKE[o.k](o);
     if (HZ[o.k]) {
       (o.c || o.n).setAttribute('class', 'ob');
       if (!o.c) o.n = g([o.n]);
@@ -661,6 +765,7 @@
 
   function take(o) {
     if (o.k === 'coin') {
+      gain(4);
       score += turbo>0 && cur===ZI ? 2 : 1;
       sfx.coin();
       burst(o.x, -o.y, '#ffe98a', 3, 90);
@@ -689,6 +794,7 @@
     combo = comboT > 0 ? combo + 1 : 1;
     comboT = 1.8;
     const pts = BONUS[o.k] + Math.min(combo - 1, 5);
+    gain(hunter===2?18:11);
     score += pts;
     const n = o.k === 'wall' ? 3 : 1;
     for (let i = 0; i < n; i++) burst(o.x, -22 - i * 50 - (o.k === 'drone' ? 36 : o.lo || 0), o.frost === 'crab' ? '#67faff' : DEBRIS[o.k], 7, 260);
@@ -712,6 +818,7 @@
     } else if (HZ[o.k] || o.k === 'pipe') o.n.setAttribute('opacity', 0.5);
     if (invuln > 0 || turbo > 0) return;
     o.hurt = 1; clean=false;
+    if(chase)lead=Math.max(0,lead-40);
     combo = 0;
     teach[o.k] = 2;
     saveBest();
@@ -849,7 +956,7 @@
   function hint(h, v, pl) {
     let tg = null;
     if (!AUTO && h && turbo<=0 && (teach[h.k] > 0 || NEED[h.k]!=null)) {
-      const k = h.k, d = h.x - (h.hw || 0) - px, t = d / (v + (h.vx || 0)), need = NEED[k];
+      const k = h.beast==='flare'||h.frost==='owl'?'pipe':h.k, d = h.x - (h.hw || 0) - px, t = d / (v + (h.vx || 0)), need = NEED[k];
       if (t < 1.6) {
         if (need != null && need !== cur) tg = k === 'rock' && t < 0.45 ? (pl.grounded ? jumpBtn : null) : picks[need];
         else if (k === 'wall') tg = (d - 32) / v < 0.5 ? actBtn : null;
@@ -875,7 +982,7 @@
       if (b && b.x - px < v * 0.75) actDown();
     }
     if (h) {
-      const k = h.k, d = h.x - (h.hw || 0) - px, t = d / (v + (h.vx || 0)), need = AN[k] != null ? AN[k] : NEED[k];
+      const k = h.beast==='flare'||h.frost==='owl'?'pipe':h.k, d = h.x - (h.hw || 0) - px, t = d / (v + (h.vx || 0)), need = AN[k] != null ? AN[k] : NEED[k];
       if (need != null && need !== cur) {
         if (t < 1.1) choose(need);
       } else if (k === 'wall' || AN[k] != null) {
@@ -1072,7 +1179,17 @@
     for (const o of live) {
       if (o.gone) continue;
       const dx = o.x - px;
-      if (o.frost) {
+      if(o.beast){
+        const bat=o.beast==='flare', wheel=o.beast==='roller';
+        const beat=Math.sin(time*21);
+        o.vx=dx>550?0:bat?72:wheel?150:dx<310?194:30;
+        o.x-=o.vx*dt;
+        o.lo=bat?36+62*clamp((dx-135)/300,0,1)+beat*3:0;
+        o.hi=o.lo+(wheel?41:34);
+        T(o.n,`translate(${r2(o.x)} 0)`);
+        T(o.c,`translate(0 ${r2(-o.lo-(wheel?3:bat?0:Math.abs(beat)*3))})`);
+        T(o.fin,bat?`translate(0 -18) scale(1 ${r2(.5+beat*.85)}) translate(0 18)`:wheel?`translate(0 -19) rotate(${r2(-time*425)})`:`translate(${r2(beat*5)} 0)`);
+      } else if (o.frost) {
         const owl = o.frost === 'owl';
         o.phase += dt;
         const beat = Math.sin(o.phase * (owl ? 16 : 10));
@@ -1210,7 +1327,7 @@
     const bn = scene.biomes.length, bi = Math.floor(px / 7600);
     setBiome(bi % bn);
     const next = (bi + 1) % bn;
-    if (px - bi * 7600 > 4700 && !biomeCache[next] && pendingBiome !== next) {
+    if (px - bi * 7600 > 3000 && !biomeCache[next] && pendingBiome !== next) {
       pendingBiome = next;
       const prepare = () => {
         if (!biomeCache[next]) biomeCache[next] = buildBiome(next);
@@ -1219,7 +1336,7 @@
       if (window.requestIdleCallback) window.requestIdleCallback(prepare, { timeout: 800 });
       else setTimeout(prepare, 20);
     }
-    if (px - bi * 7600 > 6300) warm(next);
+    if (px - bi * 7600 > 5950) warm(next);
   }
 
   let frame = 0;
@@ -1245,7 +1362,7 @@
     let v;
     if (mode === 'play') {
       pace += ((ko > 0 && !inPit() ? 0 : 1) - pace) * (1 - Math.exp(-dt * 5));
-      v = speedAt(px) * (turbo > 0 ? [1.22,1.18,1.68][cur] : P[cur].tackle ? 1.28 : chase>0 ? 1.17 : 1) * pace;
+      v = speedAt(px) * (turbo > 0 ? [1.22,1.18,1.68][cur] : P[cur].tackle ? 1.28 : chase>0 ? 1.17+.1*(1-chase/7) : 1) * pace;
       play(v, dt);
       ax[cur] += (PX - ax[cur]) * k;
       P[cur].rig.place(ax[cur], 0);
@@ -1278,13 +1395,14 @@
     if (old) drawBg(old);
 
     if (fade < 1) {
-      fade = Math.min(1, fade + dt / 1.5);
+      fade = Math.min(1, fade + dt / 1.15);
       blend = fade * fade * (3 - 2 * fade);
-      bio.node.setAttribute('opacity', r2(blend));
+      bio.node.style.opacity = bio.halo.style.opacity = blend;
+      old.halo.style.opacity = 1-blend;
       if (fade >= 1) {
         bio.node.removeAttribute('class');
         if (old) {
-          old.node.remove();
+          old.node.remove(); old.halo.remove();
           old = null;
         }
       }
@@ -1299,8 +1417,8 @@
     T(heartBeat, `scale(${r2(1.5 + 0.14 * Math.sin(time * 8))})`);
     T(starSpin, `rotate(${r2(14 * Math.sin(time * 6))}) scale(${r2(1 + 0.12 * Math.sin(time * 9))})`);
     }
-    T(bio.rays, `rotate(${r2(time * 3)})`);
-    if (old) T(old.rays, `rotate(${r2(time * 3)})`);
+    bio.rays.style.transform=`rotate(${time*3}deg)`;
+    if(old)old.rays.style.transform=bio.rays.style.transform;
     T(fore, `translate(${r2(-((scroll * 1.6) % TW))} ${r2(H + TOP + 16)})`);
     K.vis(lines, turbo > 0);
     if (turbo > 0) lines.childNodes.forEach((n, i) => T(n, `translate(${r2(W + 120 - ((time * 2200 + i * 233) % (W + 260)))} ${r2(TOP + 30 + ((i * 97) % (H * 0.62)))})`));
@@ -1308,10 +1426,10 @@
     if (alarm) K.op(warn, Math.sin(time * 22) > 0 ? 1 : 0.25);
     if (shake > 0.3) {
       shake *= Math.exp(-dt * 9);
-      svg.style.transform = `translate(${r2((Math.random() - 0.5) * shake)}px, ${r2((Math.random() - 0.5) * shake)}px)`;
+      viewport.style.transform = `translate(${r2((Math.random() - 0.5) * shake)}px, ${r2((Math.random() - 0.5) * shake)}px)`;
     } else if (shake) {
       shake = 0;
-      svg.style.transform = '';
+      viewport.style.transform = '';
     }
     drawParts(dt);
     moteN.forEach((n, i) => {

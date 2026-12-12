@@ -114,6 +114,31 @@
     };
   }
 
+  function caldera(seed,stars) {
+    const r=rng(seed ^ 4352);
+    let cones='',lava='',arches='',lights='',rocks='',cracks='';
+    for(let x=160;x<TW;x+=320){
+      const h=155+r()*150;
+      cones+=f`M${x-190} 0l158 ${-h}h64l158 ${h}Z`;
+      lava+=f`M${x-32} ${-h}h64l36 60-37-35 17 61-42-62-23 35 3-38-60 67Z`;
+      for(let j=0;j<11;j++)lava+=P.circ(x+r()*92-46,-h-10-r()*91,1+r()*4);
+    }
+    for(let x=0;x<TW;x+=200){
+      const h=90+r()*105;
+      arches+=f`M${x} 10v${-h}h48l22 21h80l16-21h34v${h}h-40v${55-h}q-60-55-120 0v${h-55}Z`;
+      lights+=f`M${x+51} ${-h+18}l19 3h80l-14 12h-20l-5 42-6-42H${x+72}Z`;
+    }
+    for(let x=0;x<TW;x+=40){
+      const h=14+75*Math.pow(Math.cos(x*.012),4)+r()*27;
+      rocks+=f`M${x} 20v${-h-20}l24-8 16 10V20Z`;
+      cracks+=f`M${x} ${-h}l24-8 14 10-15-3-6 12-1-10Z`;
+    }
+    return {sky:['#220f4d','#b02462','#ff913d'],sun:{x:.64,y:-263,r:53,c:'#fff293',g:'#ff6023'},ground:['#ffaf27','#6a214e','#260f31'],amb:'#ffdf52',layers:[
+      {f:.02,c:'#ffd391',d:stars},{f:.11,c:'#ad3654',d:cones,c2:'#ffc637',d2:lava},
+      {f:.29,c:'#672450',d:arches,c2:'#ff7736',d2:lights},{f:.59,c:'#321434',d:rocks,c2:'#ff5038',d2:cracks}
+    ]};
+  }
+
   function scene(seed) {
     const r = rng(seed || 7), R = (a, b) => a + (b - a) * r();
     const each = (n, fn) => {
@@ -149,6 +174,7 @@
         {
           ...aurora(seed, stars)
         },
+        caldera(seed,stars),
         {
           sky: ['#1f7f93', '#86e0c0', '#f4ffd4'], sun: { x: 0.3, y: -300, r: 46, c: '#ffffe6', g: '#eaffb0' }, ground: ['#93d653', '#2c6a47', '#1c4a37'], amb: '#f2ff8a',
           layers: [
@@ -185,9 +211,9 @@
     };
   }
 
-  const decks = [['wreck','parade','tunnel','rocket','launch','gang'],['glide','skate','skate','glide','launch','frost'],['skyway','frog','pool','launch','tunnel','frog'],['tunnel','swarm','wreck','skyway','parade','rain'],['tires','frog','launch','parade','wreck','bed']];
-  const TUT = ['duo','launch','parade','tunnel','skyway','wreck','frog','spring'];
-  const MIX = ['barrel', 'bot', 'wall', 'pipe', 'pit', 'pool', 'twin', 'rock', 'coins', 'wall', 'pipe', 'pit', 'duo', 'drop', 'rocket', 'rocket', 'rain', 'spike', 'spike', 'bed', 'tire', 'tires', 'drone', 'swarm', 'gang', 'spring'];
+  const decks = [['wreck','parade','tunnel','rocket','launch','gang'],['glide','skate','skate','glide','launch','frost'],['flare','charge','switchback','launch','charge','flare'],['skyway','frog','pool','launch','tunnel','frog'],['tunnel','swarm','wreck','skyway','parade','rain'],['tires','frog','launch','parade','wreck','bed']];
+  const TUT = ['duo','charge','parade','tunnel','flare','wreck','roller','spring'];
+  const MIX = ['charge','flare','roller','switchback','barrel', 'bot', 'wall', 'pipe', 'pit', 'pool', 'twin', 'rock', 'coins', 'wall', 'pipe', 'pit', 'duo', 'drop', 'rocket', 'rocket', 'rain', 'spike', 'spike', 'bed', 'tire', 'tires', 'drone', 'swarm', 'gang', 'spring'];
 
   function Gen(seed, state) {
     if (state) {
@@ -229,6 +255,7 @@
       k = 'frost';
       this.iceIntro = true;
     }
+    if(Math.floor(x/7600)%6===2 && x%7600<1500) k='switchback';
     this.prev = k;
     this.n++;
     const put = (kind, px, a) => out.push(Object.assign({ k: kind, x: Math.round(px) }, a));
@@ -247,7 +274,16 @@
       this.star = 8 + ((r() * 4) | 0);
       put('star', x - v * 0.42, { y: 60 });
     }
-    if (k === 'frost' || k === 'skate' || k === 'glide') {
+    if(['charge','flare','roller','switchback'].includes(k)){
+      const pack=k==='switchback'?['charge','flare','roller']:[k];
+      pack.forEach((beast,i)=>{
+        const at=x+i*v*1.04;
+        put('bot',at+(beast==='charge'?75:beast==='flare'?47:92),{beast});
+        if(beast==='flare')row(at-v*.23,at+v*.25,16);
+        else arc(at);
+      });
+      len=v*(.36+(pack.length-1)*1.04);
+    } else if (k === 'frost' || k === 'skate' || k === 'glide') {
       if (k !== 'glide') {
         put('bot', x + 86, { frost: 'crab' });
         arc(x);

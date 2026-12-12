@@ -24,6 +24,21 @@
 </main>
 <script>
 window.AUTOPLAY=true;
+let previous=0,transition=false,samples=[],before=[];
+function timings(t){
+ const active=document.querySelector('#scenery .warm');
+ const fading=!!active && Number(active.style.opacity)>.004;
+ if(previous && !transition && !fading){before.push(t-previous);if(before.length>35)before.shift()}
+ if(previous && (transition||fading))samples.push(t-previous);
+ if(transition&&!fading){
+ before.sort((a,b)=>a-b);
+ console.log('Before median='+before[Math.floor(before.length*.5)].toFixed(1)+'ms p95='+before[Math.floor(before.length*.95)].toFixed(1)+'ms');before=[];
+ samples.sort((a,b)=>a-b);
+ console.log('Crossfade frames='+samples.length+' median='+samples[Math.floor(samples.length*.5)].toFixed(1)+'ms p95='+samples[Math.floor(samples.length*.95)].toFixed(1)+'ms');samples=[];
+ }
+ previous=t;transition=fading;requestAnimationFrame(timings);
+}
+requestAnimationFrame(timings);
 document.documentElement.className='nogpu';
 (function(){var l=0,t0=0,A={n:0,s:0,mx:0,j:0},B={n:0,s:0,mx:0,j:0},sw=false;
 function f(t){if(!t0)t0=t;var e=t-t0;if(l){var d=t-l,o=e>3000&&e<14000?A:e>16000&&e<27000?B:null;if(o){o.n++;o.s+=d;if(d>o.mx)o.mx=d;if(d>25)o.j++}}
