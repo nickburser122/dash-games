@@ -13,7 +13,7 @@
     };
   }
 
-  const speedAt = (x) => 380 + 260 * (1 - Math.exp(-x / 15000));
+  const speedAt = (x) => 520 + 185 * (1 - Math.exp(-x / 16500));
 
   const P = {
     box: (x, y, w, h) => f`M${x} ${y}h${w}v${h}h${-w}Z`,
@@ -147,7 +147,7 @@
     };
   }
 
-  const TUT = ['coins', 'barrel', 'wall', 'pipe', 'coins', 'pit', 'pool', 'bot', 'drop', 'rocket', 'spike', 'drone', 'spring', 'tire', 'gang'];
+  const TUT = ['duo','launch','parade','tunnel','skyway','wreck','frog','spring'];
   const MIX = ['barrel', 'bot', 'wall', 'pipe', 'pit', 'pool', 'twin', 'rock', 'coins', 'wall', 'pipe', 'pit', 'duo', 'drop', 'rocket', 'rocket', 'rain', 'spike', 'spike', 'bed', 'tire', 'tires', 'drone', 'swarm', 'gang', 'spring'];
 
   function Gen(seed) {
@@ -156,7 +156,7 @@
     this.n = 0;
     this.prev = '';
     this.heart = 12;
-    this.star = 11;
+    this.star = 4;
   }
 
   Gen.prototype.more = function (until) {
@@ -167,9 +167,15 @@
   };
 
   Gen.prototype.step = function (out) {
-    const r = this.r, x = this.x, v = speedAt(x), hard = Math.min(1, this.n / 45);
+    const r = this.r, x = this.x, v = speedAt(x), hard = Math.min(1, this.n / 28);
     let k = this.n < TUT.length ? TUT[this.n] : MIX[(r() * MIX.length) | 0];
     if (this.n >= TUT.length && k === this.prev) k = MIX[(r() * MIX.length) | 0];
+    if (this.n >= TUT.length && r()<.68) {
+      const decks = [['wreck','parade','tunnel','rocket','launch','gang'],['skyway','frog','pool','launch','tunnel','frog'],['tunnel','swarm','wreck','skyway','parade','rain'],['tires','frog','launch','parade','wreck','bed']];
+      const deck = decks[Math.floor(x/7600)%4];
+      k = deck[Math.floor(r()*deck.length)];
+      if(k===this.prev) k = r()<.5?'twin':'duo';
+    }
     this.prev = k;
     this.n++;
     const put = (kind, px, a) => out.push(Object.assign({ k: kind, x: Math.round(px) }, a));
@@ -185,10 +191,34 @@
       put('heart', x - v * 0.3, { y: 92 });
     }
     if (--this.star <= 0) {
-      this.star = 15 + ((r() * 8) | 0);
+      this.star = 8 + ((r() * 4) | 0);
       put('star', x - v * 0.42, { y: 60 });
     }
-    if (k === 'coins') {
+    if (k === 'launch') {
+      put('spring',x);
+      put('pit',x+.13*v,{w:Math.round(.65*v)});
+      for(let i=1;i<11;i++){const t=i*.09;put('coin',x+v*t,{y:Math.round(38+640*t-648*t*t)});}
+      put('barrel',x+v*1.46);arc(x+v*1.46);len=v*1.58;
+    } else if(k==='tunnel') {
+      const w=Math.round(.45*v);
+      put('pipe',x,{w});row(x+22,x+w,14);
+      put('spike',x+v*.93,{w:88});arc(x+v*.93);
+      put('drone',x+1.94*v);row(x+1.5*v,x+1.92*v,14);len=2*v;
+    } else if(k==='parade') {
+      for(let i=0;i<4;i++)put('bot',x+120+i*88,{goof:1});
+      for(let i=0;i<9;i++)put('coin',x+i*45,{y:Math.round(64+67*Math.sin(i*Math.PI/8))});
+      len=470;
+    } else if(k==='frog') {
+      for(let i=0;i<3;i++)put('bot',x+120+i*v*.69,{goof:2});
+      row(x,x+1.5*v,16);len=1.56*v;
+    } else if(k==='skyway') {
+      const w=Math.round(v*1.28);put('pool',x,{w});row(x+20,x+w,14);
+      for(let i=0;i<12;i++)put('coin',x+i*w/12,{y:Math.round(93+62*Math.sin(i*Math.PI/12))});
+      put('tire',x+w+v*.81);len=w+v*.86;
+    } else if(k==='wreck') {
+      put('rock',x);put('wall',x+v*.89);put('bot',x+v*1.43,{goof:1});put('wall',x+v*1.82);
+      row(x+v*1.93,x+v*2.26,32);len=v*2.26;
+    } else if (k === 'coins') {
       row(x, x + 228, 30);
       arc(x + 228 + v * 0.45);
       len = 228 + v * 0.75;
@@ -277,7 +307,7 @@
       else put('bot', x + v * 1.3);
       len = v * 1.05 + 60;
     }
-    this.x = x + len + v * (0.8 - 0.26 * hard) + r() * v * 0.2;
+    this.x = x + len + v * (0.85 - 0.18 * hard) + r() * v * 0.13;
   };
 
   root.SD = { TW, rng, speedAt, scene, Gen };

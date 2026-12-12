@@ -10,13 +10,12 @@
 <meta name="apple-mobile-web-app-title" content="Sister Dash">
 <title>Sister Dash!</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ffd23f' stroke='%232a1a16' stroke-width='3'/%3E%3Cpath d='M12 9l12 7-12 7z' fill='%232a1a16'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css?base">
 <link rel="preload" href="fonts/bungee-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Bungee;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bungee-latin.woff2) format('woff2')}
 </style>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/menu.css">
 </head>
 <body>
 <main id="stage" class="title">
@@ -32,10 +31,13 @@
     <button id="jump" class="pad" aria-label="Jump"></button>
   </div>
   <section id="title">
-    <h1><span>Sister</span><span>Dash!</span></h1>
-    <p id="bestline"></p>
+    <div class="corner"><div class="record"><svg viewBox="0 0 36 36"><path fill="#ffbd1a" stroke="#ffdd60" stroke-width="3" d="M10 6H3Q3 19 13 18M26 6H33Q33 19 23 18M18 20V30M10 31H26"/><path fill="#ffda45" d="M8 3H28Q29 23 18 24Q7 23 8 3"/><path fill="#e18a15" d="M18 6l2 4 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1"/></svg>Best <b id="bestline">0</b></div><button id="help" aria-label="How to play">?</button><button id="audio" aria-label="Toggle sound"><svg viewBox="0 0 32 32"><path fill="currentColor" d="M2 11H9L17 4V28L9 21H2Z"/><path stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none" d="M21 11Q26 16 21 21M25 6Q34 16 25 26"/></svg></button></div>
+    <h1 aria-label="Sister Dash!"><svg viewBox="0 0 650 275" aria-hidden="true"><defs><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff99a"/><stop offset=".46" stop-color="#ffdc31"/><stop offset="1" stop-color="#ff9d0c"/></linearGradient><g id="words" text-anchor="middle" transform="skewX(-10)"><text x="342" y="114" font-size="120" textLength="456" lengthAdjust="spacingAndGlyphs">SISTER</text><text x="360" y="235" font-size="155" textLength="472" lengthAdjust="spacingAndGlyphs" fill="url(#gold)">DASH!</text></g><path id="bolt" d="M12 88L76 106L65 120L113 145L49 137L56 123Z"/><path id="spark" d="M0-25Q3-3 20 0Q3 2 0 25Q-3 2-20 0Q-3-3 0-25"/></defs><g stroke="#2e123d" stroke-linejoin="round"><g stroke-width="8" fill="#ffdb25"><use href="#bolt"/><use href="#bolt" transform="translate(649 0) scale(-1 1)"/></g><use href="#words" y="15" stroke-width="28"/><use href="#words" y="9" stroke="#ec3364" stroke-width="17"/><use href="#words" fill="#fff9e8" stroke-width="18" paint-order="stroke"/></g><g fill="#fff9ce"><use href="#spark" x="102" y="43"/><use href="#spark" x="553" y="212"/><use href="#spark" transform="translate(594 190) scale(.5)"/><use href="#spark" transform="translate(57 188) scale(.65)"/></g></svg></h1>
     <button id="play" class="pad" aria-label="Play"></button>
+    <small>Press enter to play</small>
   </section>
+  <div id="event"></div>
+  <dialog id="guide"><h2>How to play</h2><p>Tap or press Space to jump. Use the action button or hold ↓ for special moves.</p><p><b>1 · Flutter</b> Jump again or hold action to hover. Star: vacuum up coins.</p><p><b>2 · Mighty</b> Smash, throw rocks or slam down in midair. Star: shockwaves.</p><p><b>3 · Zippy</b> Hold to slide, tackle and swim. Star: lightning speed and double coins.</p><p>Switch with portraits or 1–3. A hit resets your score, not your run. P pauses.</p><button onclick="this.closest('dialog').close()">Got it!</button></dialog>
 </main>
 <script src="js/dash.js" defer></script>
 <script src="js/rig.js" defer></script>
@@ -43,6 +45,6 @@
 <script src="js/moves.js" defer></script>
 <script src="js/play.js" defer></script>
 <script src="js/game.js" defer></script>
-<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script>
+
 </body>
 </html>
