@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Robo Rush">
-<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="images/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 @font-face{font-family:"Press Start 2P";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/press-start-2p.woff2) format('woff2')}
@@ -20,12 +20,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;image-renderi
 #tools button,#tools a{width:38px;height:38px;border:3px solid #0a0c1c;background:#454d60;box-shadow:inset 2px 2px 0 #7d8597,inset -2px -2px 0 #262b3a;color:#ffd23f;font:bold 17px monospace;cursor:pointer;padding:0;touch-action:manipulation;box-sizing:border-box;display:grid;place-items:center;text-decoration:none}
 #tools button:focus-visible,#tools a:focus-visible{outline:2px solid #7df9ff;outline-offset:1px}
 #tools [hidden]{display:none}
+#tools #home{display:none}
 #m.off{color:#fff}
 @media(pointer:coarse){#tools button,#tools a{width:44px;height:44px}}
 </style>
 </head>
 <body>
-<canvas id="g" aria-label="Robo Rush. W, Up or Space to jump; A or Left to slash; S or Down to fire; D or Right to dash; Escape to pause.">Robo Rush needs a browser with canvas support.</canvas>
+<canvas id="g" aria-label="Robo Rush. W, Up or Space to jump; A or Left to slash; S or Down to fire; D or Right to dash; hold Q to charge and release to blast; Left for Easy or Right for Normal before starting. Escape to pause.">Robo Rush needs a browser with canvas support.</canvas>
 <div id="sl" aria-hidden="true"></div>
 <div id="tools">
 <a id="home" href="../" target="dash-hub" aria-label="Open the menu in its own tab" title="Menu">⌂</a>

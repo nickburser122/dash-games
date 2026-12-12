@@ -4,19 +4,21 @@ A 32-bit-style endless runner through a stormy factory district. Open `index.htm
 
 ## Bosses
 
-Three bosses take turns, and each full rotation raises their level (MK1, MK2, MK3).
+Five bosses take turns, and each full rotation raises their level (MK1, MK2, MK3).
 
 | Boss | Style | Attacks |
 | --- | --- | --- |
 | Foundry Titan | Hovering gunship | Aimed fan, ground wave, hover swarm, missiles |
 | Volt Knight | Leaping robot duelist | Hop with aimed buster burst, lunge with ground wave, high jump with arcing bolts, hopper bots |
 | Iron Crawler | Heavy tank | Lobbed shells, low vulcan burst, walker squad, ground wave with a high missile |
+| Sun Moth | Golden mechanical moth | Rippling purple fans, diving Kites and Prism guards |
+| King Clamp | Crowned crab machine | Double-wave landings, accelerating Wheels and bouncing volleys |
 
 The first boss arrives at 650 m, the next ones 700 m after each kill. Below 40% health a boss smokes and attacks faster.
 
 A boss never shares the screen with a transformation. It waits while a Jet, Flip, Mech or Train pickup is still on the track and while a transformation is running, and no transformation pickup spawns during a boss fight.
 
-`b.html` shows the three bosses side by side for a visual check.
+`b.html` shows the original trio. `b.html?new` shows the two additions.
 
 ## Controls
 
@@ -24,19 +26,21 @@ A boss never shares the screen with a transformation. It waits while a Jet, Flip
 | --- | --- | --- |
 | Start / retry | Space, Up, or W | Tap or click the game |
 | Jump / double jump | Space, Up, or W | JUMP, or the left side |
-| Fire / Mega Blast | S, Down, or J (hold to fire repeatedly) | FIRE, or hold the right side |
-| Jet Strike | Up or W climbs, Down or S dives, the cannon fires by itself, J fires a charged Mega Blast | Hold JUMP to climb, let go to sink, FIRE for a charged Mega Blast |
+| Title difficulty | Left for Easy, Right for Normal | Select Easy or Normal |
+| Mega Blast | Hold Q until full, release to launch | Hold CHARGE until full, release to launch |
+| Fire | S, Down, or J (hold to fire repeatedly) | FIRE, or hold the right side |
+| Jet Strike | Up or W climbs, Down or S dives, the cannon fires by itself, Q controls Mega Blast | Hold JUMP to climb, let go to sink, CHARGE for Mega Blast |
 | Dash | D, Right, or K | DASH |
 | Slash | A, Left, or L | CUT |
 | Pause / resume | Esc or P | Pause button. The pause panel has a play button; tapping the game does not resume |
-| Open the game list | House button (top right), or the house button in the pause panel | Same. The game list opens in its own tab and this tab keeps the run. The top right house shows on the title screen and after a crash |
+| Parent menu | House button in pause panel | Opens the parent path in another tab; no separate game hub is bundled |
 | Mute | M | Sound button |
 
-Release jump early for a short hop. Jump near a crane hook to grapple automatically; press jump again to let go when the swing is far enough along. Dash through magenta lasers and break shields, and slash striped gates or deflect incoming turret shots. Collect 16 cyan chips, then fire to launch the Mega Blast. Pink pickups recover energy.
+Release jump early for a short hop. Jump near a crane hook to grapple automatically; press jump again to let go when the swing is far enough along. Dash through purple lasers, shields, riot bots, Prisms and purple shots. White chevrons mark dashable obstacles. Slash striped gates or deflect incoming shots. Charge from empty in 1.4 seconds or collect cyan chips. Partial charge is retained; tap Q or CHARGE when already full. Rapid fire never spends the charge. Pink pickups recover energy.
 
 ## Runs
 
-- Start with four energy pips. The opening encounters introduce common obstacles before the procedural runner ramps up. Every 500 m changes the sector palette and adds 250 points.
+- Easy defaults to 14 energy segments. Normal has four. Retries retain the selection. The high score is shared. Turbine Bay appears at 500 m, then repeats every five sectors. The opening encounters introduce common obstacles before the procedural runner ramps up. Every 500 m changes the sector palette and adds 250 points.
 - Pickups cycle through Jet Strike (hold jump to climb), Gravity Flip (run on the ceiling), Mech Armor (three armor hits and a heavier cannon), and the Rush Train (jump into the red handle for a six-second ride that smashes obstacles).
 - Losing focus or hiding the tab pauses the run, clears held inputs and shows the pause panel until play is pressed. The game reduces full-screen flashes and disables screen shake when the device requests reduced motion.
 - A completed run saves its best score under the existing `localStorage` key `roborush_best`, per browser and site origin. The game works even if storage is unavailable.
@@ -50,16 +54,19 @@ Release jump early for a short hop. Jump near a crane hook to grapple automatica
 
 ## Enemies
 
+- **Wheel** accelerates near the robot. Shoot early or cut it.
+- **Kite** dives to cannon height. Shoot it as it levels off.
+- **Prism** floats over the floor. Dash through its purple shell or shoot it three times.
 - **Hornet swarm** (orange flyers, from 180 m): fast waves that weave up and down. Shoot or slash them.
 - **Hopper** (green spring bot, from 120 m): jumps toward you when close. Shoot it before it lands, or stomp it.
 - **Riot bot** (from 260 m): carries a laser shield in front, so shots bounce off. Dash through to break it, or slash it.
 - **Bomber** (flying, from 420 m): drops bombs that explode on the deck. Dodge the blast, then jump up to shoot or slash it.
-- **Foundry Titan boss** (every ~950 m, first at 650 m): a flying fortress with a health bar. It cycles through a five-shot spread, ground shockwaves (jump them), hornet waves, and missile volleys. Each new Mk is tougher. Beating it heals you and drops a perk.
+- **Foundry Titan boss** (first at 650 m): a flying fortress with a health bar. It cycles through a five-shot spread, ground shockwaves (jump them), hornet waves, and missile volleys. Each new Mk is tougher. Beating it heals you and drops a perk.
 - The original walkers, drones, barrels, gates, lasers, shields, missiles, gunships and tanks are still here. Every threat can be handled with more than one tool.
 
 ## Perks (20 s each, they stack)
 
-- **Dash Strike** (pink): dashes destroy any enemy you can cut, and the cooldown drops from 0.5 s to 0.32 s. A dash kill resets the cooldown.
+- **Dash Strike** (purple): dashes destroy any enemy you can cut, and the cooldown drops from 0.5 s to 0.32 s. A dash kill resets the cooldown.
 - **Plasma Blade** (gold): slashes reach farther, hit harder, and throw a piercing energy wave.
 - **Spread Shot** (green): every shot adds two angled bullets.
 - Perk orbs show up about every 480 m, and the boss drops one too.
@@ -89,11 +96,11 @@ The art-pass block near the end of `js/game.js` holds the current `bg`, `ground`
 
 ## Offline
 
-- `sw.js`, `manifest.webmanifest`, `icons/` and `fonts/` make the game installable and playable with no connection. The game makes no third-party requests.
-- `sw.js` is network-first (4 s timeout) and falls back to its own cache `rr-v6`. It only deletes caches whose names start with `rr-`, so other apps on the same origin keep theirs.
+- `sw.js`, `manifest.webmanifest`, `images/` and `fonts/` make the game installable and playable with no connection. The game makes no third-party requests.
+- `sw.js` is network-first (4 s timeout) and falls back to its own cache `rr-v7`. It only deletes caches whose names start with `rr-`, so other apps on the same origin keep theirs.
 - The game has to be opened once online before it works offline. The service worker is registered only on http(s), not from `file://`.
-- The icons are simple generated placeholders.
+- The icons are the supplied robot artwork. No public deployment URL is configured. Next: run the updated QA pages and playtest on the child's touch device.
 
 ## Change log: hub tabs, real pause, progress
 - New `js/dash.js` (also loaded by `t.html` and `b.html`), listed in `ASSETS`; cache name `rr-v5` → `rr-v6`
-- The canvas pause text and dim are gone; the shared pause panel replaces them. `t.html` still passes (22 checks, both render paths)
+- The canvas pause text and dim are gone; the shared pause panel replaces them.
