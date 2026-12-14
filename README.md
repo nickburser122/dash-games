@@ -1,6 +1,6 @@
 # Dash Games
 
-Seven small browser games made for children aged 4 to 6. They are demos, not finished products. They were tuned by reading code and running scripted tests, not by watching children play.
+Eight small browser games made for children. They are demos, not finished products. They were tuned by reading code and running scripted tests, not by watching children play.
 
 | Game | What it does, and what it does not | Network / install |
 | --- | --- | --- |
@@ -11,10 +11,11 @@ Seven small browser games made for children aged 4 to 6. They are demos, not fin
 | [Munch Party](munch-party/) | Five two-button mini games, pink team against blue team, against the computer or two players on one keyboard, one by one or as a Party Cup. Has a real pause. Saves the score and round of a match in progress. | No external requests. Installable (PWA); works offline after the first visit. |
 | [Vampy Dash](vampy-dash/) | One-button endless vampire runner with six motion modes (run, roll, fall, fly, chase, mist), a chasing mob, power-ups and synthesised music. There is no fail screen; crashing only costs the score. Keeps a best score, which is also what a progress file holds, plus the sound setting. | No external requests. Installable (PWA); works offline after the first visit. |
 | [Sister Dash](sister-dash/) | Fast SVG endless runner with three sisters sharing one run (Flutter double-jumps and hovers, Mighty smashes and throws, Zippy tackles and slides). Smashing quickly builds a combo. No game over: empty hearts knock the sister down, then the run goes on. Keeps the best coin count, which is also what a progress file holds, plus the sound setting. | No external requests. Installable (PWA); works offline after the first visit. |
+| [Jitters](jitters/) | Caffeine-fuelled cartoon auto-runner and the fastest of the set. The coffee bar drains constantly; empty bar means she falls asleep and the run ends, and ten ouches end it too. Cups are placed just past the safe line on purpose, and a hit from a speech-bubble goon mutates her for ten seconds into a power. Has a game over screen. Keeps the best distance, which is also what a progress file holds, plus the sound setting. | No external requests. Installable (PWA); works offline after the first visit. |
 
 `index.html` at the root is a hub with one illustrated button per game. Each folder has its own README.
 
-Hub look and feel: arched cards with inline SVG art, no images and no libraries. The background has slowly drifting colour glows and twinkling stars, the title sways slightly, and each card bobs on its own delay. On devices with a mouse a card lifts and glows on hover; on every device it presses down when tapped. Animation is plain CSS (transform and opacity only) and is switched off when the system asks for reduced motion. Every card bobs as one element (the art and its tag share a wrapper), so the grid costs one composited layer per card, not two, and all decorative animation stops while the hub tab is hidden, so a game running next to it gets the whole GPU. The card grid is laid out by a tiny solver that tries every column count that fits the viewport and picks the one with the most balanced rows, so seven games show as four plus three rather than five plus two, sizes the cards to fill the screen, applies the staggered wave to any row width, and centres a short last row. It runs in two stages so the page has zero cumulative layout shift: a pre-solver in `<head>` does the whole thing with pure viewport math (no DOM reads) and sets the final grid via CSS custom properties before the first paint, and a corrector at the end of `<body>` only re-runs if the finished page really overflows, measuring through the offset chain because the entrance animations are transforms that briefly inflate `scrollHeight`. Row gaps use `svh` (not `dvh`), so a collapsing phone URL bar cannot reflow the grid, and `scrollbar-gutter: stable` keeps the width steady. Phones in portrait keep two large columns (scrolling is fine there); tablets in portrait get the full balanced grid on one screen. Without JavaScript the grid falls back to a plain wrapping layout with the same look. The page centres with safe alignment so nothing is ever cut off at the top on small screens.
+Hub look and feel: arched cards with inline SVG art, no images and no libraries. The background has slowly drifting colour glows and twinkling stars, the title sways slightly, and each card bobs on its own delay. On devices with a mouse a card lifts and glows on hover; on every device it presses down when tapped. Animation is plain CSS (transform and opacity only) and is switched off when the system asks for reduced motion. Every card bobs as one element (the art and its tag share a wrapper), so the grid costs one composited layer per card, not two, and all decorative animation stops while the hub tab is hidden, so a game running next to it gets the whole GPU. The card grid is laid out by a tiny solver that tries every column count that fits the viewport and picks the one with the most balanced rows, so eight games show as four plus four rather than five plus three, sizes the cards to fill the screen, applies the staggered wave to any row width, and centres a short last row. It runs in two stages so the page has zero cumulative layout shift: a pre-solver in `<head>` does the whole thing with pure viewport math (no DOM reads) and sets the final grid via CSS custom properties before the first paint, and a corrector at the end of `<body>` only re-runs if the finished page really overflows, measuring through the offset chain because the entrance animations are transforms that briefly inflate `scrollHeight`. Row gaps use `svh` (not `dvh`), so a collapsing phone URL bar cannot reflow the grid, and `scrollbar-gutter: stable` keeps the width steady. Phones in portrait keep two large columns (scrolling is fine there); tablets in portrait get the full balanced grid on one screen. Without JavaScript the grid falls back to a plain wrapping layout with the same look. The page centres with safe alignment so nothing is ever cut off at the top on small screens.
 
 ## Hub, tabs and pause
 
@@ -32,7 +33,7 @@ The hub and the games live in separate tabs, so leaving a game does not end it.
 
 ## Progress
 
-Each game keeps a small progress record in `localStorage` under `dash:<id>` (`zombie`, `robo`, `princess`, `rosie`, `munch`, `vampy`, `sister`) and writes it when you pause, when the tab is hidden or closed, when you press the house button, and every 8 s while you play. It is a checkpoint, not a copy of the running frame.
+Each game keeps a small progress record in `localStorage` under `dash:<id>` (`zombie`, `robo`, `princess`, `rosie`, `munch`, `vampy`, `sister`, `jitters`) and writes it when you pause, when the tab is hidden or closed, when you press the house button, and every 8 s while you play. It is a checkpoint, not a copy of the running frame.
 
 | Game | What the record holds | After a reload |
 | --- | --- | --- |
@@ -43,9 +44,10 @@ Each game keeps a small progress record in `localStorage` under `dash:<id>` (`zo
 | Munch Party | game, players, round, score, Party Cup standings | Opens paused on a fresh kickoff of the same game with the same score. Cleared when the match ends or you leave to the menu |
 | Vampy Dash | best score | The existing `vampBest` is the source; a loaded value only ever raises it |
 | Sister Dash | best coin count, sound setting | The old `sd-best` / `sd-snd` keys are migrated once into the record; a loaded best only ever raises it |
+| Jitters | best distance | The existing `jitters_best` is the source; a loaded value only ever raises it |
 
 - Pause panel, Save: downloads `<id>-progress.json`. Load: reads such a file, ignores anything else, clamps the numbers and applies it. New (Zombie Dash, Vampy Dash, Princess Dash, Munch Party, Sister Dash; two taps): deletes the record and reloads the game.
-- Hub, round button at the bottom right: lists which games have progress, saves all of them into `dash-games-progress.json` and loads such a file. Only the seven known game ids are read. A game tab that is open applies a loaded file at once and pauses.
+- Hub, round button at the bottom right: lists which games have progress, saves all of them into `dash-games-progress.json` and loads such a file. Only the eight known game ids are read. A game tab that is open applies a loaded file at once and pauses.
 - Files are JSON, up to 64 KB, with `app: "dash-games"`, `v: 1` and a `saves` object per game id. They are plain text and can be edited by hand.
 - Records live in one browser profile on one origin. Nothing is sent anywhere. Clearing site data removes them; the file is the backup.
 - Two tabs of the same game both write to the same record; the last write wins. The hub avoids opening a second copy, but a game opened from a bookmark can still be a second copy.
@@ -54,21 +56,21 @@ Each game keeps a small progress record in `localStorage` under `dash:<id>` (`zo
 
 ```
 index.html  sw.js  manifest.webmanifest  fonts/  icons/    hub
-zombie-dash/  robot-dash/  princess-dash/  rosie-run/  munch-party/  vampy-dash/  sister-dash/   one game each
+zombie-dash/  robot-dash/  princess-dash/  rosie-run/  munch-party/  vampy-dash/  sister-dash/  jitters/   one game each
 vercel.json  .vercelignore
 ```
 
 ## Independence
 
 - Plain static files. No build step, no framework, no shared code, no libraries.
-- A game loads only files from its own folder. Fonts, and `js/dash.js`, are duplicated per folder on purpose. The seven `dash.js` copies are identical; if you change one, copy it to the other six.
-- Each game has its own service worker, scoped to its folder, and its own cache prefix: `hub-`, `zd-`, `rr-`, `pd-`, `rosie-`, `munch-`, `vd-`, `sd-`. A worker only deletes its own caches.
-- `localStorage` keys are prefixed per game: `zd_mute`, `vd_mute`, `roborush_best`, `rosieBest`, `vampBest`, and `dash:<id>` for progress (see Progress).
+- A game loads only files from its own folder. Fonts, and `js/dash.js`, are duplicated per folder on purpose. The `dash.js` copies of the six hub-linked games are identical; Sister Dash runs standalone and carries its own. If you change one of the six, copy it to the other five.
+- Each game has its own service worker, scoped to its folder, and its own cache prefix: `hub-`, `zd-`, `rr-`, `pd-`, `rosie-`, `munch-`, `vd-`, `sd-`, `jt-`. A worker only deletes its own caches.
+- `localStorage` keys are prefixed per game: `zd_mute`, `vd_mute`, `roborush_best`, `rosieBest`, `vampBest`, `jt_mute`, `jitters_best`, and `dash:<id>` for progress (see Progress).
 - Games and hub share one origin, so keep any new keys prefixed.
 
 ## Offline
 
-- No external requests: no CDN, no Google Fonts, no analytics. Fredoka Bold (hub, Zombie Dash, Princess Dash, Vampy Dash buttons), Press Start 2P (Robo Rush), Creepster (Vampy Dash) and Bungee (Sister Dash) are bundled with their SIL OFL licenses in each `fonts/`. Rosie Run and Munch Party draw all of their text with built-in pixel fonts, so they need no font file.
+- No external requests: no CDN, no Google Fonts, no analytics. Fredoka Bold (hub, Zombie Dash, Princess Dash, Vampy Dash buttons, Jitters), Press Start 2P (Robo Rush), Creepster (Vampy Dash), Bungee (Sister Dash) and Bangers (Jitters) are bundled with their SIL OFL licenses in each `fonts/`. Rosie Run and Munch Party draw all of their text with built-in pixel fonts, so they need no font file.
 - Each game, and the hub, caches itself on its first online visit. A game never opened online is not available offline.
 - The hub and Sister Dash service workers serve same-origin assets from the cache first and revalidate in the background, so repeat visits paint at once and updates land on the next load. The other games are network-first with a 4 s timeout, so updates arrive on the next online load.
 - They register only on http(s). Opened from `file://` the games still run, without caching.
@@ -109,7 +111,7 @@ Open `http://localhost:8000/`.
 - Robo Rush's `manifest.webmanifest` was linked and cached but missing from the upload. It was added.
 - Rosie Run's air raid was played by a script over 12 seeded runs (see its README). It was not played by a human.
 - Not tested on real iOS or Android devices, nor on Vercel itself.
-- Hub, Robo Rush and Princess Dash icons are simple generated placeholders. Rosie Run's icon is cropped from its hub art.
+- Hub, Robo Rush and Princess Dash icons are simple generated placeholders. Rosie Run's icon is cropped from its hub art. Jitters' icon and hub card art are new drawings in its own palette.
 - Rosie Run was added with its own README. Its service worker was replaced to isolate its cache, and the manifest and icons were added. Two changes to its code: the HUD (score, panels, pixel-font numbers) and the air raid, where a bomb falling through you in mid-air no longer counts as a hit, because that made jumping useless against aimed bombs. Rate, aim and blast radius of the bombs are as in the upload. Its README says it was not play-tested by a human on a phone.
 - Zombie Dash has two new areas (Desert Dunes, Fun Fair) and the Big Belly power. Robo Rush and Rosie Run were replaced by newer versions. Their READMEs list the changes.
 - Munch Party draws its text from a built-in pixel font instead of the browser's fonts and no longer reads pixels back from the canvas. This was checked in headless Chromium with font measuring returning zero and canvas readback returning noise, to imitate Brave's fingerprinting protection. It was not run in Brave itself.
@@ -117,3 +119,5 @@ Open `http://localhost:8000/`.
 - Firefox for Android draws canvases on the CPU and was reported to run these games at a very low frame rate. Zombie Dash and Princess Dash now draw at 1 pixel per CSS pixel there (softer picture; every other browser keeps up to 2). In a throttled phone emulation in Chromium, Princess Dash went from 8 to 21 frames per second this way. This was not run on Firefox for Android itself.
 - Robo Rush and Rosie Run draw into very small canvases (at most about 560x230 and 480x270), so lowering the resolution does not help them, and no fix is known. They run at the same speed in the old and new versions in the same emulation. Rosie Run is the heavier of the two. They may stay slow on Firefox for Android.
 - Comments were removed from the Robo Rush code. `robot-dash/js/game.js` still holds older versions of functions that a later block redeclares.
+- Jitters was added from an outside upload ("coffee"). It was integrated rather than dropped in: the Google Fonts and jsdelivr font links were replaced with bundled Bangers and Fredoka (SIL OFL) so the collection stays free of external requests, the OffscreenCanvas painter loads Bangers from the local fonts folder, and `js/dash.js` was wired in for the shared pause panel, progress record, tab naming and hub backups. Its best distance keeps the original `jitters_best` key as the source; a loaded value only ever raises it. There is no New button (as in Robo Rush and Rosie Run: the only record is a best score a lower run cannot lower).
+- Jitters was checked in headless Chromium over http: the hub loads with eight cards, the Jitters card opens the game in a new tab, no request leaves the origin, the service worker installs and serves the folder offline, a simulated hidden tab pauses the run and shows the panel, `P`/`Esc` and the pause button open the same panel, the panel's play and house buttons work, Save downloads a valid file, the best score survives a reload through the record, and the sound button persists its setting. Not play-tested by a human, and not tested on Safari, iOS or real phones.
