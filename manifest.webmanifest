@@ -1,7 +1,7 @@
 {
   "name": "Dash Games",
   "short_name": "Dash Games",
-  "description": "Seven small games for children aged 4 to 6. They keep their progress and play offline.",
+  "description": "Eight small games for children. They keep their progress and play offline.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
