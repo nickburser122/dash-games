@@ -1,7 +1,7 @@
 {
   "name": "Jitters",
   "short_name": "Jitters",
-  "description": "A caffeine-fuelled cartoon auto-runner. Keep Mocha's coffee bar from running dry across six looping scenes.",
+  "description": "A caffeine-fuelled cartoon auto-runner. Keep Mocha's coffee bar from running dry across seven looping scenes.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

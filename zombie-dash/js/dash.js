@@ -3,7 +3,7 @@
 var SAVE_PREFIX='dash:',HUB_NAME='dash-hub',APP='dash-games',VER=1,MAXB=65536;
 var cfg=null,panel=null,els={},open=false,noSave=false,lastSave='',hold=false;
 var local=location.protocol==='file:';
-var hubUrl=local?'../index.html':'../';
+var hubUrl='../arcade.html';
 
 function ls(){try{return window.localStorage}catch(e){return null}}
 function get(id){

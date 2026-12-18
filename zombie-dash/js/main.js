@@ -35,6 +35,9 @@ function noise(d,v,f,f2,w,type,lin){
 const sfx={
   jump:n=>tone(n===1?330:470,.15,'square',.07,n===1?680:1050),
   collect:(i,w)=>{tone(PENT[i],.13,'triangle',.24,0,w);tone(PENT[i]*2,.08,'sine',.08,0,w+.03)},
+  laser(){tone(1280,.17,'triangle',.16,126);tone(670,.21,'sine',.14,74,.028);noise(.1,.08,3400,640)},
+  bubble(){tone(310,.12,'sine',.22,962);tone(530,.14,'triangle',.1,1310,.07)},
+  freeze(){[880,1318,1760,2349].forEach((f,i)=>tone(f,.27,'sine',.081,f*1.016,i*.038));noise(.28,.09,5100,1040,0,'highpass')},
   bonk(){tone(190,.26,'square',.13,50);noise(.2,.22,900,200)},
   smash(){noise(.3,.3,2600,300);tone(130,.22,'sawtooth',.1,40)},
   stomp(){tone(115,.32,'sine',.55,32);noise(.2,.25,420,80)},
@@ -137,7 +140,7 @@ function runWorker(){
   sendFont(w);
 }
 
-const picker=document.querySelector('#world'),playButton=document.querySelector('#play'),worlds=['Zombie City','Vampire Town','Snowy Ruins','Scrap Factory','Desert Dunes','Fun Fair','Old Victorian','Robot Future'],order=[0,6,7,4,5,3,2,1];
+const picker=document.querySelector('#world'),playButton=document.querySelector('#play'),worlds=['Zombie City','Vampire Town','Snowy Ruins','Scrap Factory','Desert Dunes','Fun Fair','Old Victorian','Robot Future','Coffee World','Crazy Kitchen','Rooftops'],order=[0,8,9,10,6,7,4,5,3,2,1];
 let choice=0;
 picker.onclick=()=>{
   if(paused||st.started||(!local&&!worker))return;

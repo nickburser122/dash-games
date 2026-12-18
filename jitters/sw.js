@@ -1,5 +1,5 @@
-const CACHE='jt-v1';
-const ASSETS=['./','index.html','manifest.webmanifest','css/style.css','js/dash.js','js/core.js','js/girl.js','js/scenes.js','js/world.js','js/game.js','js/worker.js','fonts/bangers.woff2','fonts/fredoka-700.woff2','icons/favicon.svg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
+const CACHE='jt-v2';
+const ASSETS=['./','index.html','manifest.webmanifest','css/style.css','js/dash.js','js/core.js','js/girl.js','js/scenes.js','js/world.js','js/course.js','js/game.js','js/worker.js','fonts/bangers.woff2','fonts/fredoka-700.woff2','icons/favicon.svg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 const fresh=r=>fetch(r,{cache:'no-cache'}).then(res=>{
   if(res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp))}
   return res;
