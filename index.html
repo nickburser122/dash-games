@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1d0f4a">
+<meta name="theme-color" content="#100d32">
 <meta name="description" content="Eight small games for children. They run offline once opened.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,152 +15,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/fredoka-700.woff2" as="font" type="font/woff2" crossorigin>
-<script>
-(function(){
-var N=8;
-function solve(vw,vh,n){
-  var portrait=vh>vw,short=!portrait&&vh<=480,
-      gap=Math.max(14,Math.min(vw*.024,40)),
-      minw=portrait?120:148,maxw=portrait?330:286,
-      gh=portrait?34:Math.min(Math.max(26,vh*.045),56),
-      h1H=short?34:Math.min(88,Math.max(40,vw*.08)),
-      bodygap=portrait?40:Math.min(64,Math.max(28,vh*.06)),
-      chrome=(short?14:24)+h1H+bodygap+(short?18:32),
-      dy=[],dx=[],i;
-  function pick(c){
-    var r=Math.ceil(n/c),w=Math.min(maxw,(vw-72-gap*(c-1))/c),
-        step=Math.min(16,w*.06)*(r>1?1:0),
-        bal=n%c===0?0:c-n%c;
-    return {c:c,r:r,w:w,step:step,bal:bal};
-  }
-  var best=null,bestAny=null;
-  for(var c=1;c<=n;c++){
-    var p=pick(c);
-    if((vw-72-gap*(c-1))/c<minw)break;
-    var need=p.r*(p.w*4/3+22)+gh*(p.r-1);
-    if(p.r===1||need<=vh-chrome){
-      var s=p.bal*3+(p.r===1?n:0)*2+Math.abs(p.w-236)*.04;
-      if(!best||s<best.s){p.s=s;best=p}
-    }else{
-      var wH=(vh-chrome-22*p.r-gh*(p.r-1))*3/(4*p.r);
-      if(wH>=minw){
-        s=p.bal*3+Math.abs(wH-236)*.04;
-        if(!best||s<best.s){p.w=wH;p.s=s;best=p}
-      }
-      s=p.bal*3+Math.abs(p.w-236)*.04+p.r*25;
-      if(!bestAny||s<bestAny.s)bestAny={c:p.c,r:p.r,w:p.w,step:p.step,bal:p.bal,s:s};
-    }
-  }
-  var p=portrait&&vw<600?{c:(vw-72-gap)>=2*minw?2:1,w:0,step:0}:((best||bestAny)||{c:1,w:Math.min(maxw,vw-72)});
-  if(portrait&&vw<600)p.w=Math.min(maxw,(vw-72-gap*(p.c-1))/p.c);
-  var rows=Math.ceil(n/p.c);
-  for(i=0;i<n;i++){
-    var row=Math.floor(i/p.c),col=i%p.c,cols=row===rows-1?n-row*p.c:p.c,mid=(cols-1)/2;
-    dy.push(portrait?0:-Math.round((mid-Math.abs(col-mid))*p.step));
-    dx.push(!portrait&&row===rows-1&&cols<p.c?Math.round((p.c-cols)*(p.w+gap)/2):0);
-  }
-  return {c:p.c,w:Math.round(p.w),gap:Math.round(gap),gh:Math.round(gh),bodygap:Math.round(bodygap),dy:dy,dx:dx};
-}
-window.__dashSolve=solve;
-try{
-  var vw=document.documentElement.clientWidth||innerWidth,vh=innerHeight,
-      p=solve(vw,vh,N),
-      R=document.documentElement.style,
-      css='';
-  for(var i=0;i<N;i++){
-    if(p.dy[i])css+='.presolved main .door:nth-child('+(i+1)+'){margin-top:'+p.dy[i]+'px}';
-    if(p.dx[i])css+='.presolved main .door:nth-child('+(i+1)+'){margin-left:'+p.dx[i]+'px}';
-  }
-  var s=document.createElement('style');
-  s.textContent=css;
-  document.head.appendChild(s);
-  R.setProperty('--cols',p.c);
-  R.setProperty('--cardw',p.w+'px');
-  R.setProperty('--gapx',p.gap+'px');
-  R.setProperty('--rowgap',p.gh+'px');
-  R.setProperty('--bodygap',p.bodygap+'px');
-  document.documentElement.classList.add('presolved','js');
-}catch(e){}
-})();
-</script>
 <style>
-@font-face{font-family:Fredoka;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/fredoka-700.woff2) format('woff2')}
-:root{--ink:#170a33;--chrome:230px;--gap:clamp(14px,2.4vw,40px);--cardw:max(148px,min(calc((100vw - 72px - 3 * var(--gap)) / 4),calc((100dvh - var(--chrome)) * .75),286px))}
-*{box-sizing:border-box}
-html{scrollbar-gutter:stable}
-html,body{margin:0;min-height:100%;background:#1d0f4a;-webkit-tap-highlight-color:transparent}
-body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:clamp(28px,6svh,64px);padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));font:700 28px Fredoka,"Comic Sans MS",system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse 90% 38% at 50% 100%,rgba(255,126,182,.5),transparent 70%),radial-gradient(circle at 12% 14%,#fff 0 1.6px,transparent 2.4px),radial-gradient(circle at 31% 8%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 47% 20%,#fff 0 1.8px,transparent 2.6px),radial-gradient(circle at 63% 7%,#fff 0 1.3px,transparent 2px),radial-gradient(circle at 78% 17%,#fff 0 1.7px,transparent 2.5px),radial-gradient(circle at 91% 9%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 6% 42%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 95% 38%,#fff 0 1.5px,transparent 2.3px),linear-gradient(#1d0f4a,#3b1a7c 70%,#6a2c9a)}
-h1{margin:0;font-weight:700;font-size:clamp(40px,8vw,88px);line-height:1;letter-spacing:.01em;text-align:center;color:#ffe9a8;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-shadow:0 7px 0 var(--ink)}
-main{width:100%;display:grid;grid-template-columns:repeat(auto-fit,var(--cardw));justify-content:center;align-content:center;gap:clamp(26px,4.5svh,56px) var(--gap);padding:0 12px}
-.js main{align-content:start}
-.presolved body{row-gap:var(--bodygap,28px)}
-.presolved main{grid-template-columns:repeat(var(--cols,4),var(--cardw));column-gap:var(--gapx,24px);row-gap:var(--rowgap,34px)}
-@media (orientation:portrait){html:not(.js) main{grid-template-columns:repeat(2,var(--cardw));align-content:start;gap:34px var(--gap)}html:not(.js) .door{margin-top:0}html:not(.js) .door:last-child:nth-child(odd){grid-column:1/-1;justify-self:center}}
-@media (min-width:900px) and (min-height:560px){html:not(.js) .door:nth-child(4n+2),html:not(.js) .door:nth-child(4n+4){margin-top:-22px}html:not(.js) .door:nth-child(4n+3){margin-top:-44px}}
-.door{position:relative;display:block;container-type:inline-size;width:var(--cardw);padding-bottom:22px;color:inherit;text-decoration:none;touch-action:manipulation;animation:rise .75s cubic-bezier(.2,1.5,.4,1) both;transition:transform .12s}
-.door:nth-child(2){animation-delay:.1s}
-.door:nth-child(3){animation-delay:.2s}
-.door:nth-child(4){animation-delay:.3s}
-.door:nth-child(5){animation-delay:.4s}
-.door:nth-child(6){animation-delay:.5s}
-.door:nth-child(7){animation-delay:.6s}
-.door:nth-child(8){animation-delay:.7s}
-.door:active{transform:translateY(6px)}
-.door:focus-visible{outline:none}
-.door:focus-visible .art{outline:5px solid #fff;outline-offset:4px}
-.lift{display:block}
-.art{display:block;width:100%;aspect-ratio:3/4;border:7px solid var(--ink);border-radius:999px 999px 32px 32px;box-shadow:0 12px 0 #0a0420;transition:box-shadow .12s}
-.door:active .art{box-shadow:0 6px 0 #0a0420}
-.tag{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:center;gap:.4em;white-space:nowrap;padding:.28em .8em .28em .5em;border:5px solid var(--ink);border-radius:999px;font-size:clamp(13px,8.6cqw,32px);line-height:1.1;box-shadow:0 6px 0 #0a0420}
-.play{width:1.15em;height:1.15em;flex:none}
-.z .tag{background:#8dff5a}
-.r .tag{background:#7df9ff}
-.p .tag{background:#ff9ccb}
-.o .tag{background:#ffb84d}
-.m .tag{background:#c9a0ff}
-.v .tag{background:#d9386e}
-.s .tag{background:#ffd23f}
-.j .tag{background:#d9a066}
-@keyframes rise{from{opacity:0;transform:translateY(60px) scale(.9)}to{opacity:1;transform:none}}
-@media (orientation:portrait){
-:root{--cardw:min(calc((100vw - 48px - var(--gap)) / 2),calc((100dvh - 280px) * .375),330px)}
-}
-@media (max-height:480px) and (orientation:landscape){
-:root{--chrome:120px}
-body{gap:18px;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
-h1{font-size:34px;-webkit-text-stroke:7px var(--ink);text-shadow:0 4px 0 var(--ink)}
-}
-@media (prefers-reduced-motion:reduce){.door{animation:none;transition:none}.art{transition:none}}
-h1,main{position:relative;z-index:1}
-body::before,body::after{content:"";position:fixed;inset:-10%;pointer-events:none;z-index:0}
-body::before{background:radial-gradient(circle at 18% 70%,rgba(255,126,182,.28) 0,transparent 32%),radial-gradient(circle at 82% 62%,rgba(76,201,240,.24) 0,transparent 30%),radial-gradient(circle at 50% 32%,rgba(255,225,110,.14) 0,transparent 34%);animation:drift 22s ease-in-out infinite alternate}
-body::after{inset:0;background:radial-gradient(circle at 22% 26%,#fff 0 1.4px,transparent 2.2px),radial-gradient(circle at 38% 40%,#ffe9a8 0 1.2px,transparent 2px),radial-gradient(circle at 55% 12%,#fff 0 1.5px,transparent 2.3px),radial-gradient(circle at 72% 30%,#bfe8ff 0 1.3px,transparent 2.1px),radial-gradient(circle at 86% 24%,#fff 0 1.6px,transparent 2.4px),radial-gradient(circle at 9% 18%,#ffe9a8 0 1.3px,transparent 2.1px),radial-gradient(circle at 96% 54%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 3% 60%,#bfe8ff 0 1.4px,transparent 2.2px);animation:twinkle 3.4s ease-in-out infinite alternate}
-@keyframes drift{from{transform:translate3d(-2%,1%,0) scale(1)}to{transform:translate3d(2%,-2%,0) scale(1.08)}}
-@keyframes twinkle{from{opacity:.25}to{opacity:1}}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@keyframes sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
-h1{animation:sway 6s ease-in-out infinite;transform-origin:50% 70%}
-.lift{animation:bob 4.8s ease-in-out infinite;animation-delay:1.2s}
-.door:nth-child(2) .lift{animation-delay:1.8s}
-.door:nth-child(3) .lift{animation-delay:2.4s}
-.door:nth-child(4) .lift{animation-delay:3s}
-.door:nth-child(5) .lift{animation-delay:3.6s}
-.door:nth-child(6) .lift{animation-delay:4.2s}
-.door:nth-child(7) .lift{animation-delay:4.8s}
-.door:nth-child(8) .lift{animation-delay:5.4s}
-.art{transition:box-shadow .12s,filter .15s}
-.tag{transition:filter .12s}
-@media (hover:hover) and (pointer:fine){
-.door:hover:not(:active){transform:translateY(-8px) scale(1.03)}
-.door:hover .art{filter:brightness(1.08) saturate(1.1);box-shadow:0 16px 0 #0a0420,0 0 40px rgba(255,220,130,.5)}
-.door:hover .tag{filter:brightness(1.08)}
-}
-.door:active .lift{animation-play-state:paused}
-.door:active .art{box-shadow:0 6px 0 #0a0420}
-.door:active .tag{box-shadow:0 2px 0 #0a0420}
-body.paused .lift,body.paused h1,body.paused::before,body.paused::after{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){body::before,body::after,h1,.lift{animation:none}.door:hover:not(:active){transform:none}}
-
 .door.open::before{content:"OPEN";position:absolute;z-index:2;top:-6px;left:50%;transform:translateX(-50%);padding:.1em .7em;border:4px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-size:clamp(11px,6cqw,20px);line-height:1.2;box-shadow:0 4px 0 #0a0420;pointer-events:none}
 #pg{position:fixed;z-index:3;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;border:4px solid var(--ink);padding:0;background:rgba(255,255,255,.85);color:var(--ink);display:grid;place-items:center;cursor:pointer;opacity:.7}
 #pg:hover,#pg:focus-visible{opacity:1}
@@ -182,11 +37,12 @@ body.paused .lift,body.paused h1,body.paused::before,body.paused::after{animatio
 #ts{position:fixed;z-index:5;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(92vw,520px);padding:12px 20px;border:5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-size:18px;text-align:center;box-shadow:0 6px 0 #0a0420;opacity:0;pointer-events:none;transition:opacity .2s}
 #ts.on{opacity:1}
 </style>
+<link rel="stylesheet" href="arcade.css">
 </head>
 <body>
-<h1>Dash Games</h1>
+<h1><span>Dash</span> <span>Games</span></h1>
 <main>
-<a class="door z" href="zombie-dash/" data-g="zombie"><span class="lift"><svg class="art" viewBox="0 40 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<a class="door z" href="zombie-dash/" data-g="zombie"><span class="lift"><svg class="art" viewBox="0 96 300 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 <defs>
 <linearGradient id="zs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0b4a"/><stop offset=".5" stop-color="#4f2299"/><stop offset=".72" stop-color="#b8479c"/><stop offset=".85" stop-color="#ff8fb8"/></linearGradient>
 <g id="zh">
@@ -235,10 +91,10 @@ body.paused .lift,body.paused h1,body.paused::before,body.paused::after{animatio
 <rect x="-14" y="56" width="11" height="12" rx="3" fill="#8dff5a" stroke="#170a33" stroke-width="4"/>
 <rect x="5" y="56" width="11" height="12" rx="3" fill="#8dff5a" stroke="#170a33" stroke-width="4"/>
 <path d="M-22 40 L22 40 L32 62 L-32 62Z" fill="#ff6fae" stroke="#170a33" stroke-width="5" stroke-linejoin="round"/>
-<use href="#zh"/>
+<use href="#zh"/><path d="M-30-11l10-9m-9 3 5 6m-1-10 5 6" stroke="#311848" stroke-width="2.5" stroke-linecap="round"/>
 </g>
-</svg></span><span class="tag"><svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>Zombie Dash</span></span></a>
-<a class="door r" href="robot-dash/" data-g="robo"><span class="lift"><svg class="art" viewBox="0 40 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
+</svg></span><span class="tag"><svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>Zombie Dash</span></a>
+<a class="door r" href="robot-dash/" data-g="robo"><span class="lift"><svg class="art" viewBox="0 96 300 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
 <defs><linearGradient id="rs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e0d58"/><stop offset=".42" stop-color="#7a2a9a"/><stop offset=".66" stop-color="#ff6f7a"/><stop offset=".74" stop-color="#ffb04a"/></linearGradient></defs>
 <rect width="300" height="440" fill="url(#rs)"/>
 <g fill="#fff"><rect x="24" y="30" width="3" height="3"/><rect x="90" y="62" width="3" height="3"/><rect x="150" y="24" width="3" height="3"/><rect x="214" y="48" width="3" height="3"/><rect x="268" y="84" width="3" height="3"/><rect x="48" y="104" width="3" height="3"/><rect x="236" y="14" width="3" height="3"/></g>
@@ -262,7 +118,7 @@ body.paused .lift,body.paused h1,body.paused::before,body.paused::after{animatio
 <g fill="#454d60"><rect x="0" y="340" width="300" height="3"/><rect x="0" y="372" width="300" height="3"/><rect x="0" y="404" width="300" height="3"/><rect x="74" y="320" width="3" height="120"/><rect x="190" y="320" width="3" height="120"/></g>
 <g><rect x="196" y="236" width="14" height="14" fill="#0a0c1c"/><rect x="198" y="238" width="10" height="10" fill="#7df9ff"/><rect x="226" y="224" width="14" height="14" fill="#0a0c1c"/><rect x="228" y="226" width="10" height="10" fill="#7df9ff"/><rect x="256" y="246" width="14" height="14" fill="#0a0c1c"/><rect x="258" y="248" width="10" height="10" fill="#ff4fd8"/></g>
 <rect x="95" y="283" width="110" height="4" fill="#000" opacity=".3"/>
-<g transform="translate(150 285) scale(1.35)">
+<g transform="translate(145 297) scale(1.62)">
 <rect x="-62" y="-44" width="22" height="7" fill="#0a0c1c"/><rect x="-60" y="-42" width="18" height="3" fill="#ff4a4a"/>
 <rect x="-76" y="-38" width="16" height="7" fill="#0a0c1c"/><rect x="-74" y="-36" width="12" height="3" fill="#ff4a4a"/>
 <rect x="-88" y="-45" width="14" height="7" fill="#0a0c1c"/><rect x="-86" y="-43" width="10" height="3" fill="#ff4a4a"/>
@@ -271,8 +127,8 @@ body.paused .lift,body.paused h1,body.paused::before,body.paused::after{animatio
 <rect x="60" y="-37" width="8" height="8" fill="#7df9ff"/>
 <rect x="74" y="-35" width="10" height="4" fill="#7df9ff"/><rect x="92" y="-35" width="10" height="4" fill="#7df9ff"/>
 </g>
-</svg></span><span class="tag"><svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>Robo Rush</span></span></a>
-<a class="door p" href="princess-dash/" data-g="princess"><span class="lift"><svg class="art" viewBox="0 40 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+</svg></span><span class="tag"><svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>Robo Rush</span></a>
+<a class="door p" href="princess-dash/" data-g="princess"><span class="lift"><svg class="art" viewBox="0 96 300 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 <defs>
 <linearGradient id="ps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc4ff"/><stop offset=".72" stop-color="#e4f6ff"/></linearGradient>
 <g id="pc"><circle cx="0" cy="0" r="16"/><circle cx="20" cy="-8" r="20"/><circle cx="42" cy="2" r="15"/><circle cx="20" cy="8" r="17"/></g>
@@ -305,7 +161,7 @@ body.paused .lift,body.paused h1,body.paused::before,body.paused::after{animatio
 <circle cx="78" cy="214" r="15" fill="#fff" fill-opacity=".35" stroke="#7df9ff" stroke-width="3"/>
 <path d="M71 210 Q74 204 80 204" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
 <ellipse cx="150" cy="288" rx="52" ry="6" fill="#3a2748" opacity=".25"/>
-<g transform="translate(150 214) scale(.85)" stroke-linejoin="round">
+<g transform="translate(150 207) scale(1.24)" stroke-linejoin="round">
 <ellipse cx="0" cy="-2" rx="46" ry="44" fill="#8a4b2a" stroke="#3a2748" stroke-width="5"/>
 <circle cx="-48" cy="6" r="16" fill="#8a4b2a" stroke="#3a2748" stroke-width="5"/>
 <circle cx="48" cy="6" r="16" fill="#8a4b2a" stroke="#3a2748" stroke-width="5"/>
@@ -325,8 +181,8 @@ body.paused .lift,body.paused h1,body.paused::before,body.paused::after{animatio
 <circle cx="-25" cy="18" r="6" fill="#ff9ccb" opacity=".75"/><circle cx="25" cy="18" r="6" fill="#ff9ccb" opacity=".75"/>
 <path d="M-8 20 Q0 30 8 20Z" fill="#e0546f" stroke="#3a2748" stroke-width="3.5"/>
 </g>
-</svg></span><span class="tag"><svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>Princess Dash</span></span></a>
-<a class="door o" href="rosie-run/" data-g="rosie"><span class="lift"><svg class="art" viewBox="0 40 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+</svg></span><span class="tag"><svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>Princess Dash</span></a>
+<a class="door o" href="rosie-run/" data-g="rosie"><span class="lift"><svg class="art" viewBox="0 96 300 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 <defs><linearGradient id="os" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d1566"/><stop offset=".3" stop-color="#7a3a9a"/><stop offset=".5" stop-color="#e0566f"/><stop offset=".62" stop-color="#ff8a5a"/><stop offset=".7" stop-color="#ffc27a"/></linearGradient></defs>
 <rect width="300" height="440" fill="url(#os)"/>
 <circle cx="214" cy="236" r="74" fill="#fff0b8" opacity=".22"/>
@@ -350,7 +206,7 @@ body.paused .lift,body.paused h1,body.paused::before,body.paused::after{animatio
 <g fill="#ffe0b0"><rect x="0" y="293" width="300" height="3" fill="#d9a878"/></g>
 <ellipse cx="150" cy="289" rx="58" ry="6" fill="#2a1530" opacity=".3"/>
 <ellipse cx="108" cy="281" rx="16" ry="6" fill="#ffe0b0" opacity=".7"/><ellipse cx="90" cy="276" rx="10" ry="5" fill="#ffe0b0" opacity=".5"/>
-<g transform="translate(150 216)" stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(145 207) scale(1.24)" stroke-linejoin="round" stroke-linecap="round">
 <path d="M-30 -36 Q-62 -66 -92 -46 Q-72 -38 -92 -28 Q-54 -24 -30 -28Z" fill="#ffd23f" stroke="#2a1530" stroke-width="4"/>
 <path d="M-34 -10 Q-72 -34 -86 -8 Q-64 -8 -80 14 Q-46 8 -34 8Z" fill="#ff6fae" stroke="#2a1530" stroke-width="4"/>
 <rect x="-44" y="30" width="24" height="30" rx="5" fill="#8a5a2a" stroke="#2a1530" stroke-width="4"/>
@@ -377,9 +233,9 @@ body.paused .lift,body.paused h1,body.paused::before,body.paused::after{animatio
 <circle cx="-25" cy="20" r="6" fill="#ff9ccb" opacity=".75"/><circle cx="26" cy="20" r="6" fill="#ff9ccb" opacity=".75"/>
 <path d="M-8 22 Q0 32 9 22Z" fill="#e0546f" stroke="#2a1530" stroke-width="3.5"/>
 </g>
-</svg></span><span class="tag"><svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>Rosie Run</span></span></a>
+</svg></span><span class="tag"><svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>Rosie Run</span></a>
 
-<a class="door m" href="munch-party/" data-g="munch"><span class="lift"><svg class="art" viewBox="0 40 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<a class="door m" href="munch-party/" data-g="munch"><span class="lift"><svg class="art" viewBox="0 111 300 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 <defs><linearGradient id="mps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1b86"/><stop offset=".4" stop-color="#7b45d6"/><stop offset=".7" stop-color="#ff7ac0"/><stop offset="1" stop-color="#ffd0e8"/></linearGradient></defs>
 <rect width="300" height="440" fill="url(#mps)"/>
 <g><rect x="30" y="90" width="9" height="9" fill="#ffe14a" transform="rotate(20 34 94)"/><rect x="250" y="70" width="9" height="9" fill="#2fa4ff" transform="rotate(-25 254 74)"/><rect x="62" y="150" width="8" height="8" fill="#8dff5a" transform="rotate(35 66 154)"/><rect x="236" y="140" width="8" height="8" fill="#ff4f9a" transform="rotate(10 240 144)"/><rect x="150" y="76" width="8" height="8" fill="#ffe14a" transform="rotate(45 154 80)"/><rect x="20" y="210" width="8" height="8" fill="#2fa4ff"/><rect x="272" y="204" width="8" height="8" fill="#ffe14a"/></g>
@@ -413,8 +269,8 @@ body.paused .lift,body.paused h1,body.paused::before,body.paused::after{animatio
 <path d="M-18 22 Q0 44 18 22Z" fill="#2a1530" stroke-width="4"/><path d="M-9 30 Q0 38 9 30Z" fill="#e0546f" stroke="none"/>
 <circle cx="-34" cy="18" r="8" fill="#ff9ccb" opacity=".75" stroke="none"/><circle cx="34" cy="18" r="8" fill="#ff9ccb" opacity=".75" stroke="none"/>
 </g>
-</svg></span><span class="tag"><svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>Munch Party</span></span></a>
-<a class="door v" href="vampy-dash/" data-g="vampy"><span class="lift"><svg class="art" viewBox="0 40 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+</svg></span><span class="tag"><svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>Munch Party</span></a>
+<a class="door v" href="vampy-dash/" data-g="vampy"><span class="lift"><svg class="art" viewBox="0 96 300 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 <defs>
 <linearGradient id="vs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14062e"/><stop offset=".34" stop-color="#5a1b74"/><stop offset=".52" stop-color="#b8429c"/><stop offset=".68" stop-color="#ff6f5e"/><stop offset=".78" stop-color="#ffb347"/></linearGradient>
 <g id="vh">
@@ -425,8 +281,7 @@ body.paused .lift,body.paused h1,body.paused::before,body.paused::after{animatio
 <path d="M-40 -2 Q-36 -36 0 -38 Q36 -36 40 -2 Q22 -24 0 -16 Q-22 -24 -40 -2Z" fill="#2a1044" stroke="#0a0416" stroke-width="4" stroke-linejoin="round"/>
 <ellipse cx="-14" cy="6" rx="5.5" ry="8" fill="#0a0416"/><ellipse cx="14" cy="6" rx="5.5" ry="8" fill="#0a0416"/>
 <circle cx="-12" cy="3" r="2.2" fill="#fff"/><circle cx="16" cy="3" r="2.2" fill="#fff"/>
-<path d="M-27 18 Q-18 24 -12 17 L-4 25 4 17 12 24 20 17 27 18Z" fill="#fff" stroke="#0a0416" stroke-width="3.5" stroke-linejoin="round"/>
-<path d="M-4 20 L0 15 L4 20Z" fill="#d9386e"/>
+<path d="M-16 18Q0 23 16 18Q0 45-16 18Z" fill="#ac1747" stroke="#0a0416" stroke-width="3"/><path fill="white" d="M-14 19l6 10 2-9zm28 0-6 10-2-9z"/>
 <circle cx="-26" cy="20" r="6" fill="#ff9ccb" opacity=".7"/><circle cx="26" cy="20" r="6" fill="#ff9ccb" opacity=".7"/>
 </g>
 </defs>
@@ -456,10 +311,10 @@ body.paused .lift,body.paused h1,body.paused::before,body.paused::after{animatio
 <rect x="-14" y="56" width="11" height="12" rx="3" fill="#d9386e" stroke="#0a0416" stroke-width="4"/>
 <rect x="5" y="56" width="11" height="12" rx="3" fill="#d9386e" stroke="#0a0416" stroke-width="4"/>
 <path d="M-22 40 L22 40 L32 62 L-32 62Z" fill="#ffb347" stroke="#0a0416" stroke-width="5" stroke-linejoin="round"/>
-<use href="#vh"/>
+<path fill="#a01e62" stroke="#120720" stroke-width="4" d="M-22 31Q-56-2-90 2Q-67 18-79 35Q-55 25-52 52L-21 47M22 31Q56-2 90 2Q67 18 79 35Q55 25 52 52L21 47"/><use href="#vh"/>
 </g>
-</svg></span><span class="tag"><svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>Vampy Dash</span></span></a>
-<a class="door s" href="sister-dash/" data-g="sister"><span class="lift"><svg class="art" viewBox="0 40 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+</svg></span><span class="tag"><svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>Vampy Dash</span></a>
+<a class="door s" href="sister-dash/" data-g="sister"><span class="lift"><svg class="art" viewBox="0 96 300 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 <defs>
 <linearGradient id="ss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0b4a"/><stop offset=".45" stop-color="#6a2c9a"/><stop offset=".66" stop-color="#c85a8e"/><stop offset=".8" stop-color="#ff9a6a"/></linearGradient>
 <g id="kidz">
@@ -553,11 +408,11 @@ body.paused .lift,body.paused h1,body.paused::before,body.paused::after{animatio
 <use href="#coin5" transform="translate(206 128) scale(.9)"/>
 <use href="#coin5" transform="translate(252 208) scale(.8)"/>
 <path d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6Z" transform="translate(104 122) scale(1.1)" fill="#ffe14a" stroke="#170a33" stroke-width="2.5" stroke-linejoin="round"/>
-<use href="#kidz" transform="translate(103 284) scale(.82)"/>
-<use href="#kidf" transform="translate(198 284) scale(.88)"/>
-<use href="#kidm" transform="translate(150 285) scale(1.12)"/>
-</svg></span><span class="tag"><svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>Sister Dash</span></span></a>
-<a class="door j" href="jitters/" data-g="jitters"><span class="lift"><svg class="art" viewBox="0 40 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<use href="#kidz" transform="translate(82 288) scale(1.18)"/>
+<use href="#kidf" transform="translate(218 288) scale(1.22)"/>
+<use href="#kidm" transform="translate(150 291) scale(1.54)"/>
+</svg></span><span class="tag"><svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>Sister Dash</span></a>
+<a class="door j" href="jitters/" data-g="jitters"><span class="lift"><svg class="art" viewBox="0 96 300 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
 <defs>
 <linearGradient id="jts" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe8b8"/><stop offset=".52" stop-color="#ffc48f"/><stop offset="1" stop-color="#f0866e"/></linearGradient>
 <g id="jcup">
@@ -659,109 +514,15 @@ body.paused .lift,body.paused h1,body.paused::before,body.paused::after{animatio
 <path d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6Z" transform="translate(78 182) scale(1.2)" fill="#ffe14a" stroke="#170a33" stroke-width="2.5"/>
 <path d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6Z" transform="translate(240 224) scale(.8)" fill="#ff8fd0" stroke="#170a33" stroke-width="2.5"/>
 <g fill="#fff" opacity=".85"><circle cx="30" cy="210" r="1.8"/><circle cx="118" cy="252" r="1.4"/><circle cx="286" cy="240" r="1.6"/><circle cx="200" cy="98" r="1.5"/></g>
-</svg></span><span class="tag"><svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>Jitters</span></span></a>
+</svg></span><span class="tag"><svg class="play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>Jitters</span></a>
 </main>
-<button id="pg" type="button" aria-label="Progress: save to file or load from file" title="Progress"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 3v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3zM5 18h14v3H5z"/></svg></button>
+<button id="pg" type="button" aria-label="Progress: save to file or load from file" title="Progress"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5 3h11l5 5v11q0 2-2 2H5q-2 0-2-2V5q0-2 2-2Zm2 0v6h9V3M7 21v-8h10v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button>
 <div id="pgd" role="dialog" aria-modal="true" aria-labelledby="pgh"><div class="box"><h2 id="pgh">Progress</h2><ul id="pgl"></ul><div class="acts"><button id="pgs" type="button">Save all to file</button><button id="pgo" type="button">Load from file</button><button id="pgc" class="x" type="button">Close</button></div><div id="pgm" role="status" aria-live="polite"></div><input id="pgf" type="file" accept="application/json,.json"></div></div>
 <div id="ts" role="status" aria-live="polite"></div>
 <script>if(location.protocol==='file:')document.querySelectorAll('a.door').forEach(function(a){a.href=a.getAttribute('href')+'index.html'});</script>
 <script>
 (function(){
-var grid=document.querySelector('main'),doors=[].slice.call(document.querySelectorAll('.door')),h1=document.querySelector('h1'),n=doors.length,rt=0;
-if(!grid||!n||!h1)return;
-function apply(c,w,gap,portrait){
-  var rows=Math.ceil(n/c),step=Math.min(16,w*.06);
-  grid.style.gridTemplateColumns='repeat('+c+','+Math.round(w)+'px)';
-  grid.style.columnGap=Math.round(gap)+'px';
-  doors.forEach(function(d,i){
-    var row=Math.floor(i/c),col=i%c,cols=row===rows-1?n-row*c:c,mid=(cols-1)/2;
-    d.style.width=Math.round(w)+'px';
-    d.style.marginTop=portrait?'0px':-Math.round((mid-Math.abs(col-mid))*step)+'px';
-    d.style.marginLeft=(row===rows-1&&cols<c)?Math.round((c-cols)*(w+gap)/2)+'px':'0px';
-  });
-}
-function chromeH(){
-  var cs=getComputedStyle(document.body);
-  return h1.offsetHeight+bodyTop()+(parseFloat(cs.rowGap)||48)+(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
-}
-function bodyTop(){
-  var b=document.body,y=0;
-  while(b){y+=b.offsetTop;b=b.offsetParent}
-  return y;
-}
-function pass(avail,vw,gap,minw,maxw,gh){
-  var bestFit=null,bestAny=null,bestCols=0,c;
-  for(c=1;c<=n;c++){
-    var r=Math.ceil(n/c),wW=(vw-72-gap*(c-1))/c;
-    if(wW<minw)break;
-    bestCols=c;
-    var w=Math.min(maxw,wW),
-        need=r*(w*4/3+22)+gh*(r-1),
-        bal=n%c===0?0:c-n%c,
-        pen=bal*3+Math.abs(w-236)*.04;
-    if(r===1||need<=avail+6){
-      var s=pen+(r===1?n:0)*2;
-      if(!bestFit||s<bestFit.s)bestFit={c:c,w:w,s:s};
-    }else{
-      var wH=(avail-22*r-gh*(r-1))*3/(4*r);
-      if(wH>=minw){
-        s=(n%c===0?0:c-n%c)*3+Math.abs(wH-236)*.04;
-        if(!bestFit||s<bestFit.s)bestFit={c:c,w:wH,s:s};
-      }
-      s=pen+r*25;
-      if(!bestAny||s<bestAny.s)bestAny={c:c,w:w,s:s};
-    }
-  }
-  return bestFit||bestAny||{c:bestCols||1,w:Math.min(maxw,vw-72)};
-}
-function solve(){
-  rt=0;
-  var vw=document.documentElement.clientWidth||innerWidth,vh=innerHeight,portrait=vh>vw,
-      gap=Math.max(14,Math.min(vw*.024,40)),
-      minw=portrait?120:148,maxw=portrait?330:286,
-      gh=portrait?34:Math.min(Math.max(26,vh*.045),56),
-      avail,pick,i;
-  if(portrait&&vw<600){
-    var pc=(vw-72-gap)/2>=minw?2:1;
-    apply(pc,Math.min(maxw,(vw-72-gap*(pc-1))/pc),gap,true);
-    return;
-  }
-  avail=vh-chromeH();
-  for(i=0;i<3;i++){
-    pick=pass(avail,vw,gap,minw,maxw,gh);
-    apply(pick.c,pick.w,gap,false);
-    var over=document.documentElement.scrollHeight-vh;
-    if(over<=1)break;
-    avail-=over;
-  }
-}
-var lastW=0,lastH=0;
-function needsFix(){
-  if(!document.documentElement.classList.contains('presolved'))return true;
-  if(innerWidth!==lastW||innerHeight!==lastH)return true;
-  var cs=getComputedStyle(document.body),maxB=0;
-  doors.forEach(function(d){
-    var y=0,e=d;
-    while(e){y+=e.offsetTop;e=e.offsetParent}
-    maxB=Math.max(maxB,y+d.offsetHeight);
-  });
-  return maxB+(parseFloat(cs.paddingBottom)||0)-innerHeight>4;
-}
-function queued(){if(!rt)rt=requestAnimationFrame(function(){rt=0;correct()})}
-function correct(){
-  lastW=innerWidth;lastH=innerHeight;
-  if(!needsFix())return;
-  solve();
-}
-lastW=innerWidth;lastH=innerHeight;
-if(needsFix())solve();
-addEventListener('resize',queued,{passive:true});
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(needsFix())solve()});
-})();
-</script>
-<script>
-(function(){
-var GAMES=[['zombie','Zombie Dash'],['robo','Robo Rush'],['princess','Princess Dash'],['rosie','Rosie Run'],['munch','Munch Party'],['vampy','Vampy Dash'],['sister','Sister Dash'],['jitters','Jitters']],NAMES={};
+var GAMES=Array.from(document.querySelectorAll('.door[data-g]'),a=>[a.dataset.g,a.querySelector('.tag').textContent.trim()]),NAMES={};
 GAMES.forEach(function(g){NAMES[g[0]]=g[1]});
 var APP='dash-games',VER=1,PRE='dash:',MAXB=65536,held={};
 try{window.name='dash-hub'}catch(e){}
