@@ -3,7 +3,7 @@
 var SAVE_PREFIX='dash:',HUB_NAME='dash-hub',APP='dash-games',VER=1,MAXB=65536;
 var cfg=null,panel=null,els={},open=false,noSave=false,lastSave='',hold=false;
 var local=location.protocol==='file:';
-var hubUrl='./index.html';
+var hubUrl=local?'../index.html':'../';
 
 function ls(){try{return window.localStorage}catch(e){return null}}
 function get(id){
@@ -125,7 +125,7 @@ function build(){
   panel.setAttribute('aria-label','Paused');
   panel.innerHTML=
 '<div class="row"><button id="dash-go" class="big" type="button" aria-label="Resume game">'+IC.play+'</button>'+
-'<a id="dash-hub" class="big" href="'+hubUrl+'" target="_self" aria-label="Return to title" title="Menu">'+IC.home+'</a></div>'+
+'<a id="dash-hub" class="big" href="'+hubUrl+'" target="'+HUB_NAME+'" aria-label="Open the game menu in its own tab" title="Menu">'+IC.home+'</a></div>'+
 '<div class="row" id="dash-tools"><button id="dash-save" class="small" type="button">'+IC.save+'<span>Save</span></button>'+
 '<button id="dash-load" class="small" type="button">'+IC.load+'<span>Load</span></button>'+
 '<button id="dash-new" class="small" type="button" hidden>'+IC.fresh+'<span>New</span></button></div>'+

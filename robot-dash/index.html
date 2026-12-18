@@ -1,14 +1,54 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#141033"><title>Robot Dash</title><link rel="stylesheet" href="style.css"></head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Robo Rush</title>
+<meta name="theme-color" content="#080a1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Robo Rush">
+<link rel="icon" href="images/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:"Press Start 2P";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/press-start-2p.woff2) format('woff2')}
+html,body{margin:0;height:100%;background:#080a1c;overflow:hidden;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#sl{position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(transparent 62%,rgba(0,0,0,.2) 62%);background-size:100% 4px}
+#tools{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));display:flex;gap:4px}
+#tools button,#tools a{width:38px;height:38px;border:3px solid #0a0c1c;background:#454d60;box-shadow:inset 2px 2px 0 #7d8597,inset -2px -2px 0 #262b3a;color:#ffd23f;font:bold 17px monospace;cursor:pointer;padding:0;touch-action:manipulation;box-sizing:border-box;display:grid;place-items:center;text-decoration:none}
+#tools button:focus-visible,#tools a:focus-visible{outline:2px solid #7df9ff;outline-offset:1px}
+#tools [hidden]{display:none}
+#menu{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));display:flex;gap:4px}
+#menu[hidden],#veil[hidden],#tools #home[hidden]{display:none}
+#menu button,#panel button{font:10px 'Press Start 2P',monospace;color:#7df9ff;background:#1b2345;border:2px solid #51618f;box-shadow:0 3px #080a1c;min-height:38px;padding:6px;cursor:pointer;touch-action:manipulation}
+#menu #campaign,#panel .gold{background:#ffbf21;color:#251634;border-color:#fff48d #ff9517 #bb4d14 #ff9517}
+#veil{position:fixed;inset:0;background:#080a1ccc;display:grid;place-items:center;z-index:5;color:white;font:11px/1.65 'Press Start 2P',monospace;text-align:center}
+#panel{box-sizing:border-box;width:min(94vw,540px);max-height:94vh;overflow:auto;touch-action:pan-y;background:#10152c;border:3px solid #51618f;padding:14px}
+#panel h2,#panel b{color:#ffd23f}#panel button{width:100%;margin:5px 0;line-height:1.6}#panel button:disabled{opacity:.52;cursor:default}#panel small{display:block;color:white}#panel .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#panel .row{display:flex;gap:12px;justify-content:space-between;margin:12px 0;text-align:left}
+@media(max-width:540px){#menu button{font-size:8px;padding:3px}#panel .grid button{font-size:8px}#menu .optional{display:none}}
+@media(max-width:390px){#menu{flex-direction:column}#menu button{min-height:30px}}
+#m.off{color:#fff}
+@media(pointer:coarse){#tools button,#tools a{width:44px;height:44px}}
+</style>
+</head>
 <body>
-<canvas id="g" aria-label="Robot Dash game"></canvas><div id="sl"></div>
-<main id="menu"><canvas id="scene" aria-hidden="true"></canvas>
-<section id="front"><h1><canvas width="168" height="82" id="logo" aria-label="Robot Dash">Robot Dash</canvas></h1>
-<button class="big gold" id="campaign"><svg viewBox="0 0 20 20"><path d="M4 2h4v2h3v2h3v2h3v4h-3v2h-3v2H8v2H4z"/></svg>Campaign</button>
-<button class="big" id="endless"><svg viewBox="0 0 24 20" fill="none" stroke="#57efff" stroke-width="3"><path d="M12 10 8 5H4L2 7v6l2 2h4l8-10h4l2 2v6l-2 2h-4z"/></svg>Endless</button>
-<button class="plain" id="help"><svg viewBox="0 0 24 16"><path fill="white" d="M4 1h16v2h2v4h2v8h-5v-2h-2v-2H7v2H5v2H0V7h2V3h2z"/><path d="M5 4h2v2h2v2H7v2H5V8H3V6h2zm10 3h2v2h-2zm3-3h2v2h-2z"/></svg>Controls</button></section>
-<button id="upgrades"><svg viewBox="0 0 20 20"><path fill="#51faff" d="M3 3h14v14H3zM5 0h2v20H5zm4 0h2v20H9zm4 0h2v20h-2zM0 5h20v2H0zm0 4h20v2H0zm0 4h20v2H0z"/><path d="M5 5h10v10H5z"/><path fill="#51faff" d="M7 7h6v6H7z"/></svg><span>Upgrades <b id="count">0/9</b></span></button>
-</main>
+<canvas id="g" aria-label="Robo Rush. W, Up or Space to jump; A or Left to slash; S or Down to fire; D or Right to dash; hold Q to charge and release to blast; Left for Easy or Right for Normal before starting. Escape to pause.">Robo Rush needs a browser with canvas support.</canvas>
+<div id="sl" aria-hidden="true"></div>
+<nav id="menu"><button id="campaign">Campaign</button><button id="upgrades">Cores <span id="count">0/9</span></button><button id="help" aria-label="Controls">?</button></nav>
 <div id="veil" hidden><section id="panel" role="dialog" aria-modal="true"></section></div>
-<nav><button id="pause" aria-label="Pause" hidden>Ⅱ</button><button id="m" title="Sound (M)" aria-label="Mute sound"><svg viewBox="0 0 22 20"><path d="M1 7h4V5h2V3h2V1h2v18H9v-2H7v-2H5v-2H1zM13 6h2v2h2v4h-2v2h-2V6zm3-5h2v2h2v3h2v8h-2v3h-2v2h-2v-3h2V4h-2z"/></svg></button><button id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 20 20"><path d="M0 0h8v3H3v5H0zm12 0h8v8h-3V3h-5zM0 12h3v5h5v3H0zm17 0h3v8h-8v-3h5z"/></svg></button></nav>
-<script src="art.js"></script><script src="backdrop.js"></script><script src="campaign.js"></script><script src="game.js"></script></body></html>
+<div id="tools">
+<button id="full" aria-label="Fullscreen">⛶</button>
+<a id="home" href="../" target="dash-hub" aria-label="Open the menu in its own tab" title="Menu">⌂</a>
+<button id="pause" type="button" aria-label="Pause game" title="Pause (Esc)" hidden>Ⅱ</button>
+<button id="m" type="button" aria-label="Mute sound" aria-pressed="false" title="Mute (M)">♪</button>
+</div>
+<script>if(location.protocol==='file:')document.getElementById('home').href='../index.html';</script>
+<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script>
+<script src="backdrop.js"></script>
+<script src="js/dash.js"></script>
+<script src="campaign.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
