@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- background: rounded square, deep space purple -->
-  <rect x="16" y="16" width="480" height="480" rx="104" fill="#2a1560"/>
-  <rect x="16" y="16" width="480" height="480" rx="104" fill="none" stroke="#170a33" stroke-width="22"/>
-  <!-- the arch door, same silhouette as the game cards, filling the canvas -->
-  <path d="M112 448 V242 a144 144 0 0 1 288 0 V448 Z" fill="#ffe9a8" stroke="#170a33" stroke-width="22" stroke-linejoin="round"/>
-  <!-- fat lightning bolt -->
-  <path d="M322 150 L158 298 H252 L208 432 L362 218 H272 Z" fill="#ff4f9a" stroke="#170a33" stroke-width="18" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#211545"/><path d="M22 10h16c30 0 21 44-6 44H12l3-12h17c14 0 19-20 5-20H19z" fill="#fff"/><path fill="#ffce2f" d="M6 26h15l-3 12H3zm21-3 12 9-16 9z"/></svg>
