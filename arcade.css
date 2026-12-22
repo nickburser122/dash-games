@@ -12,7 +12,7 @@ h1:before,h1:after{content:'';position:absolute;width:.84em;right:102%;top:32%;h
 h1:after{right:auto;left:103%;transform:scaleX(-1)}
 main{display:flex;justify-content:center;flex-wrap:wrap;gap:var(--gap);width:calc(4 * var(--tile) + 3 * var(--gap));max-width:95%}
 .door{--accent:#ac95ff;position:relative;display:block;container-type:inline-size;width:var(--tile);border-radius:calc(var(--tile)*.088);color:white;text-decoration:none;touch-action:manipulation;background:#181430;box-shadow:0 0 0 3px var(--ink),0 7px 0 3px var(--ink),0 14px 20px #10042a66;transition:transform .18s ease,box-shadow .18s ease}
-.z{--accent:#9aff63}.r{--accent:#58e7ff}.p{--accent:#ff91cd}.o{--accent:#ffb74e}.m{--accent:#bd96ff}.v{--accent:#ff507b}.s{--accent:#ffda43}.j{--accent:#4de8c8}
+.z{--accent:#9aff63}.r{--accent:#58e7ff}.p{--accent:#ff91cd}.o{--accent:#ffb74e}.m{--accent:#bd96ff}.v{--accent:#ff507b}.s{--accent:#ffda43}.j{--accent:#4de8c8}.c{--accent:#ff8a5c}
 .door:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 max(2px,1.1cqw) var(--accent),inset 0 1.8cqw #fff6;pointer-events:none}
 .lift{display:block;overflow:hidden;border-radius:8.8cqw 8.8cqw 0 0}
 .art{display:block;width:100%;aspect-ratio:5/4;transition:transform .32s ease;filter:saturate(1.14)}

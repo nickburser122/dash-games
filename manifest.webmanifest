@@ -1,7 +1,7 @@
 {
   "name": "Dash Games",
   "short_name": "Dash Games",
-  "description": "Eight small games for children. They keep their progress and play offline.",
+  "description": "Nine small games for children. They keep their progress and play offline.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

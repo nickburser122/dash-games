@@ -1,6 +1,6 @@
 # Dash Games
 
-Eight small browser games made for children. They are demos, not finished products. They were tuned by reading code and running scripted tests, not by watching children play.
+Nine small browser games made for children. They are demos, not finished products. They were tuned by reading code and running scripted tests, not by watching children play.
 
 | Game | What it does, and what it does not | Network / install |
 | --- | --- | --- |
@@ -12,6 +12,7 @@ Eight small browser games made for children. They are demos, not finished produc
 | [Vampy Dash](vampy-dash/) | One-button endless vampire runner with six motion modes (run, roll, fall, fly, chase, mist), a chasing mob, power-ups and synthesised music. There is no fail screen; crashing only costs the score. Keeps a best score, which is also what a progress file holds, plus the sound setting. | No external requests. Installable (PWA); works offline after the first visit. |
 | [Sister Dash](sister-dash/) | Fast SVG endless runner with three sisters sharing one run (Flutter double-jumps and hovers, Mighty smashes and throws, Zippy tackles and slides). Smashing quickly builds a combo. No game over: empty hearts knock the sister down, then the run goes on. Keeps the best coin count, which is also what a progress file holds, plus the sound setting. | No external requests. Installable (PWA); works offline after the first visit. |
 | [Jitters](jitters/) | Caffeine-fuelled cartoon auto-runner and the fastest of the set. The coffee bar drains constantly; empty bar means she falls asleep and the run ends, and ten ouches end it too. Cups are placed just past the safe line on purpose, and a hit from a speech-bubble goon mutates her for ten seconds into a power. Has a game over screen. Keeps the best distance, which is also what a progress file holds, plus the sound setting. | No external requests. Installable (PWA); works offline after the first visit. |
+| [Coffee Dash](coffee-dash/) | Slapstick cartoon endless runner for ages 4 to 6. The coffee meter drains constantly; at zero Wanda has about 3 seconds to find a cup before she falls asleep, and 15 hearts, with donuts giving 2 back. Running into an enemy costs a heart but grants its power (toast, bonk, squeeze, puff, zap), and at 96 coffee she goes invincible for a Coffee Frenzy. Has a game over screen. Keeps the best distance, which is also what a progress file holds, plus the sound setting. | No external requests. Installable (PWA); works offline after the first visit. |
 
 `index.html` at the root is a hub with one illustrated button per game. Each folder has its own README.
 
@@ -33,7 +34,7 @@ The hub and the games live in separate tabs, so leaving a game does not end it.
 
 ## Progress
 
-Each game keeps a small progress record in `localStorage` under `dash:<id>` (`zombie`, `robo`, `princess`, `rosie`, `munch`, `vampy`, `sister`, `jitters`) and writes it when you pause, when the tab is hidden or closed, when you press the house button, and every 8 s while you play. It is a checkpoint, not a copy of the running frame.
+Each game keeps a small progress record in `localStorage` under `dash:<id>` (`zombie`, `robo`, `princess`, `rosie`, `munch`, `vampy`, `sister`, `jitters`, `coffee`) and writes it when you pause, when the tab is hidden or closed, when you press the house button, and every 8 s while you play. It is a checkpoint, not a copy of the running frame.
 
 | Game | What the record holds | After a reload |
 | --- | --- | --- |
@@ -45,6 +46,7 @@ Each game keeps a small progress record in `localStorage` under `dash:<id>` (`zo
 | Vampy Dash | best score | The existing `vampBest` is the source; a loaded value only ever raises it |
 | Sister Dash | best coin count, sound setting | The old `sd-best` / `sd-snd` keys are migrated once into the record; a loaded best only ever raises it |
 | Jitters | best distance | The existing `jitters_best` is the source; a loaded value only ever raises it |
+| Coffee Dash | best distance | The existing `wanda.best` is the source; a loaded value only ever raises it |
 
 - Pause panel, Save: downloads `<id>-progress.json`. Load: reads such a file, ignores anything else, clamps the numbers and applies it. New (Zombie Dash, Vampy Dash, Princess Dash, Munch Party, Sister Dash; two taps): deletes the record and reloads the game.
 - Hub, disk button at the top right: lists which games have progress, saves all of them into `dash-games-progress.json` and loads such a file. Only game ids listed on the hub are read. A game tab that is open applies a loaded file at once and pauses.
@@ -56,21 +58,21 @@ Each game keeps a small progress record in `localStorage` under `dash:<id>` (`zo
 
 ```
 index.html  sw.js  manifest.webmanifest  fonts/  icons/    hub
-zombie-dash/  robot-dash/  princess-dash/  rosie-run/  munch-party/  vampy-dash/  sister-dash/  jitters/   one game each
+zombie-dash/  robot-dash/  princess-dash/  rosie-run/  munch-party/  vampy-dash/  sister-dash/  jitters/  coffee-dash/   one game each
 vercel.json  .vercelignore
 ```
 
 ## Independence
 
 - Plain static files. No build step, no framework, no shared code, no libraries.
-- A game loads only files from its own folder. Fonts, and `js/dash.js`, are duplicated per folder on purpose. The `dash.js` copies of the six hub-linked games are identical; Sister Dash runs standalone and carries its own. If you change one of the six, copy it to the other five.
-- Each game has its own service worker, scoped to its folder, and its own cache prefix: `hub-`, `zd-`, `rr-`, `pd-`, `rosie-`, `munch-`, `vd-`, `sd-`, `jt-`. A worker only deletes its own caches.
-- `localStorage` keys are prefixed per game: `zd_mute`, `vd_mute`, `roborush_best`, `rosieBest`, `vampBest`, `jt_mute`, `jitters_best`, and `dash:<id>` for progress (see Progress).
+- A game loads only files from its own folder. Fonts, and `js/dash.js`, are duplicated per folder on purpose. The `dash.js` copies of the hub-linked games (Zombie Dash, Robo Rush, Princess Dash, Munch Party, Vampy Dash, Sister Dash, Jitters and Coffee Dash) are identical; Rosie Run's copy differs slightly. If you change one, copy it to the others.
+- Each game has its own service worker, scoped to its folder, and its own cache prefix: `hub-`, `zd-`, `rr-`, `pd-`, `rosie-`, `munch-`, `vd-`, `sd-`, `jt-`, `cd-`. A worker only deletes its own caches.
+- `localStorage` keys are prefixed per game: `zd_mute`, `vd_mute`, `roborush_best`, `rosieBest`, `vampBest`, `jt_mute`, `jitters_best`, `wanda.best`, `wanda.muted`, and `dash:<id>` for progress (see Progress).
 - Games and hub share one origin, so keep any new keys prefixed.
 
 ## Offline
 
-- No external requests: no CDN, no Google Fonts, no analytics. Fredoka Bold (hub, Zombie Dash, Princess Dash, Vampy Dash buttons, Jitters), Press Start 2P (Robo Rush), Creepster (Vampy Dash), Bungee (Sister Dash) and Bangers (Jitters) are bundled with their SIL OFL licenses in each `fonts/`. Rosie Run and Munch Party draw all of their text with built-in pixel fonts, so they need no font file.
+- No external requests: no CDN, no Google Fonts, no analytics. Fredoka Bold (hub, Zombie Dash, Princess Dash, Vampy Dash buttons, Jitters), Press Start 2P (Robo Rush), Creepster (Vampy Dash), Bungee (Sister Dash), Bangers (Jitters) and Baloo 2 with Luckiest Guy (Coffee Dash) are bundled with their licenses (SIL OFL, Apache 2.0 for Luckiest Guy) in each `fonts/`. Rosie Run and Munch Party draw all of their text with built-in pixel fonts, so they need no font file.
 - Each game, and the hub, caches itself on its first online visit. A game never opened online is not available offline.
 - The hub and Sister Dash service workers serve same-origin assets from the cache first and revalidate in the background, so repeat visits paint at once and updates land on the next load. The other games are network-first with a 4 s timeout, so updates arrive on the next online load.
 - They register only on http(s). Opened from `file://` the games still run, without caching.
@@ -121,3 +123,5 @@ Open `http://localhost:8000/`.
 - Comments were removed from the Robo Rush code. `robot-dash/js/game.js` still holds older versions of functions that a later block redeclares.
 - Jitters was added from an outside upload ("coffee"). It was integrated rather than dropped in: the Google Fonts and jsdelivr font links were replaced with bundled Bangers and Fredoka (SIL OFL) so the collection stays free of external requests, the OffscreenCanvas painter loads Bangers from the local fonts folder, and `js/dash.js` was wired in for the shared pause panel, progress record, tab naming and hub backups. Its best distance keeps the original `jitters_best` key as the source; a loaded value only ever raises it. There is no New button (as in Robo Rush and Rosie Run: the only record is a best score a lower run cannot lower).
 - Jitters was checked in headless Chromium over http: the hub loads with eight cards, the Jitters card opens the game in a new tab, no request leaves the origin, the service worker installs and serves the folder offline, a simulated hidden tab pauses the run and shows the panel, `P`/`Esc` and the pause button open the same panel, the panel's play and house buttons work, Save downloads a valid file, the best score survives a reload through the record, and the sound button persists its setting. Not play-tested by a human, and not tested on Safari, iOS or real phones.
+- Coffee Dash was added from an outside upload ("Wide Awake Wanda"). It was integrated rather than dropped in, the same way as Jitters: the Google Fonts links were replaced with bundled Baloo 2 and Luckiest Guy (SIL OFL, Apache 2.0) so the collection stays free of external requests, `js/dash.js` was wired in for the shared pause panel, progress record, tab naming and hub backups, the upload's own pause screen was replaced by the shared panel, and icons and a hub card were drawn in the game's own palette. Its best distance keeps the original `wanda.best` key as the source; a loaded value only ever raises it. There is no New button (as in Robo Rush, Rosie Run and Jitters: the only record is a best score a lower run cannot lower).
+- Coffee Dash was checked in headless Chromium over http: the hub loads with nine cards, the Coffee Dash card opens the game in a new tab, no request leaves the origin, both fonts load from the local folder, the service worker installs with the `cd-` cache and serves the folder offline, a run starts and reaches play mode, a simulated hidden tab opens the shared panel, `P` opens the same panel and the panel's play button resumes, the panel's house button reaches the hub in its own tab, and a `dash:coffee` record raises `wanda.best` on the next boot. Not play-tested by a human, and not tested on Safari, iOS or real phones.

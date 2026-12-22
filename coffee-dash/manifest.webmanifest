@@ -1,0 +1,16 @@
+{
+  "name": "Coffee Dash",
+  "short_name": "Coffee Dash",
+  "description": "A slapstick cartoon endless runner about a girl who really, really needs her coffee. Keep her cup topped up or she falls asleep mid-run.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#2b1823",
+  "theme_color": "#2b1823",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
