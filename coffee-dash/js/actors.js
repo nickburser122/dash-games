@@ -42,17 +42,6 @@ W.drawMug = (c, x, y, s, face, rot = 0, t = 0) => {
   c.restore();
 };
 
-W.drawDonut = (c, x, y, s) => {
-  c.save();
-  c.translate(x, y);
-  c.scale(s, s);
-  W.ell(c, 0, 2, 25, 24, '#d9924e', 4);
-  W.ell(c, 0, -2, 22, 19, '#ff7f9f', 3);
-  W.ell(c, 0, 0, 7, 7, '#fff3d6', 4);
-  [[-14, -4, '#fff'], [-5, -14, '#ffc93c'], [9, -13, '#17a398'], [15, 0, '#fff'], [6, 11, '#ffc93c'], [-10, 9, '#17a398']].forEach(([a, b, k]) => W.wire(c, [a, b, a + 4, b + 2], 4, k));
-  c.restore();
-};
-
 W.actors = (() => {
   const eyes = (c, x, y, r, t, mad = 0.25, look = -3) => {
     [[-r * 0.95, 1], [r * 0.95, -1]].forEach(([o, s]) => {
@@ -257,6 +246,12 @@ W.actors = (() => {
   const render = (c, e, rig, time) => {
     c.save();
     c.lineCap = c.lineJoin = 'round';
+    if (e.k === 'bean' || e.k === 'gift') {
+      c.translate(e.x, e.y + Math.sin(time * 5 + e.x * 0.02) * 5);
+      draw[e.k](c, e, time);
+      c.restore();
+      return;
+    }
     if (W.PICKUPS[e.k]) {
       const b = Math.sin(time * 4 + e.t) * 6;
       const s = (e.k === 'mega' ? 1.35 : 0.88) * (1 + Math.sin(time * 8 + e.t) * 0.05);
@@ -265,21 +260,18 @@ W.actors = (() => {
       c.rotate(time * 0.8);
       W.starPath(c, 0, 0, 46 * s, 34 * s, 10);
       c.globalAlpha = 0.55;
-      W.paint(c, e.k === 'donut' ? '#ffd0dc' : '#fff0a8', 0);
+      W.paint(c, '#fff0a8', 0);
       c.restore();
-      if (e.k === 'donut') W.drawDonut(c, 0, 0, 1);
-      else {
-        for (let i = -1; i < 2; i++) {
-          c.beginPath();
-          for (let j = 0; j < 7; j++) c.lineTo(i * 11 * s + Math.sin(time * 5 + j * 0.9 + i) * 4, (-29 - j * 5) * s);
-          c.strokeStyle = '#fff';
-          c.lineWidth = 4.5;
-          c.globalAlpha = 0.8;
-          c.stroke();
-          c.globalAlpha = 1;
-        }
-        W.drawMug(c, 0, 0, s, e.k === 'mega' ? 'wired' : 'ok', Math.sin(time * 5 + e.t) * 0.12, time);
+      for (let i = -1; i < 2; i++) {
+        c.beginPath();
+        for (let j = 0; j < 7; j++) c.lineTo(i * 11 * s + Math.sin(time * 5 + j * 0.9 + i) * 4, (-29 - j * 5) * s);
+        c.strokeStyle = '#fff';
+        c.lineWidth = 4.5;
+        c.globalAlpha = 0.8;
+        c.stroke();
+        c.globalAlpha = 1;
       }
+      W.drawMug(c, 0, 0, s, e.k === 'mega' ? 'wired' : 'ok', Math.sin(time * 5 + e.t) * 0.12, time);
       c.restore();
       return;
     }
@@ -293,9 +285,9 @@ W.actors = (() => {
       c.rotate(e.rot);
       c.translate(0, e.h / 2);
     }
-    draw[e.k](c, e, rig);
+    draw[e.k](c, e, rig, time);
     c.restore();
   };
 
-  return { render };
+  return { render, draw, eyes, feet };
 })();

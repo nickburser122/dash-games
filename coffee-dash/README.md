@@ -1,48 +1,67 @@
 # Coffee Dash
 
-Slapstick cartoon endless runner for children aged 4 to 6, in plain JavaScript and Canvas 2D. No libraries, build step or image files. This folder is the copy wired into the Dash Games hub. It was added from an outside upload ("Wide Awake Wanda") and integrated rather than dropped in, the same way Jitters was.
+Slapstick cartoon endless runner for children aged 4 to 6, in plain JavaScript and Canvas 2D. No libraries, build step or external requests. Copied from the `coffee-dash` folder of `nickburser122/dash-games` and expanded here as a standalone game.
 
 Entry page: `index.html`
 
 ## Controls
-- Jump: Space, Up, W, Enter, click or tap. On a double wall, the same button flips to the other side.
+- Jump: Space, Up, W, Enter, click or tap. On a double wall the same button flips sides.
 - Slide: Down, S, swipe down, or the on-screen button on touch devices
-- Pause: P or Escape, the round pause button, or the shared Dash Games panel. Sound: M.
-- Pause shows the shared Dash Games panel (play, hub, Save, Load); the game also pauses when the tab is hidden or the window loses focus
+- Rocket: hold jump to rise, let go to sink
+- Free fall: Left and Right (or A and D), move the mouse, or drag a finger. Jump swaps sides.
+- Pause: P, Escape or the pause button. Sound: M.
 
 ## Rules
-- 15 hearts. Donuts give back 2.
-- Coffee always drains. At zero, Wanda has about 3 seconds to find a cup before she falls asleep.
-- Below 22: slow, heavy eyelids, floaty falls. Above 76: faster, higher jumps, cup magnet, quicker drain. At 96: Coffee Frenzy, invincible for 5.5 seconds.
-- Stomping an enemy costs nothing. Running into one costs a heart and gives its power.
+- 15 hearts for the whole run. Nothing gives hearts back.
+- Coffee always drains and cups are scarce. At zero, Wanda has about 3 seconds to find a cup.
+- For roughly the first 600 m, a cup is placed on the path when coffee runs low. After that the help is smaller and rarer.
+- 25 coffee beans, or a gift box, give a random boost.
 
-| Enemy | Power |
+## Worlds
+The Kitchen, Coffee Works, Sunny Mesa, Teacup Town, Midnight Woods, Pancake Peaks, Snooze Clouds. They repeat. Each has its own enemies, scenery and music key.
+
+## Set pieces
+| Event | What happens |
 | --- | --- |
-| Matchstick | Toasted: automatically fires at anything ahead |
-| Mallet mole | Bonked: scurries on all fours, stays low, bowls enemies over |
-| Clapping crab | Squeezed: spring body with a double jump |
-| Pufferfish | Puffed up: tap repeatedly to float, then deflate as an invincible rocket |
-| Storm cloud | Zapped: pulls in coffee and zaps nearby enemies |
+| Rocket flight | Fly past geese and winged alarm clocks |
+| Free fall | Steer down a pipe between shelves and swinging clocks |
+| Alarm clock chase | A giant clock runs after Wanda until it slips on a banana |
+| Coffee surf | Ride a biscuit board over sharks and croutons |
+| Bounce springs | Three huge springs in a row |
+| Double wall climb | From the original game |
+
+## Enemies
+| Enemy | Effect |
+| --- | --- |
+| Matchstick, toaster | Toasted: fires at things ahead |
+| Mallet mole | Bonked: scurries low and bowls enemies over |
+| Clapping crab | Squeezed: double jump |
+| Pufferfish | Puffed up: float, then rocket |
+| Storm cloud | Zapped: attracts coffee, zaps enemies |
+| Rolling pin chef | Pancaked: very low, hold jump to glide |
+| Sliding penguin | Frozen: fast sliding ice block that smashes things |
+| Chicken | Runs ahead laying eggs. Touching it turns Wanda into a flapping chicken |
+| Bat, sheep | Steal coffee and fly off. Jump into them to get it back |
+
+## Boosts
+Bubble (blocks one hit), Magnet, Giant Wanda, Mini Wandas
 
 ## Files
-- `js/game.js`: loop, physics, collisions, camera, input, and the `Dash.init` wiring
-- `js/wanda.js`: character rig, poses, faces, transformations
+- `js/game.js`: loop, physics, set piece logic, collisions, camera, input
 - `js/world.js`: level generator, difficulty, coffee supply
-- `js/actors.js`: enemies, hazards, pickups
-- `js/scenery.js`: four parallax zones, terrain
-- `js/fx.js`, `js/hud.js`, `js/audio.js`: effects, interface, synthesized sound and music
-- `js/dash.js`: the shared hub copy (pause panel, progress record, tab naming), identical to the other games
-
-## Integration
-- The Google Fonts links of the upload were replaced with bundled Baloo 2 and Luckiest Guy (`fonts/`, licences in `fonts/OFL-baloo2.txt` and `fonts/LICENSE-luckiest-guy.txt`), so the collection stays free of external requests. Baloo 2 is one variable file covering weights 600 to 800.
-- Own service worker `sw.js` and `manifest.webmanifest`, cache prefix `cd-`
-- Icons (`icons/`) are new drawings in the game's own palette: ink `#2b1823`, cream `#fff3d6`, tomato `#f0482e`, yolk `#ffc93c`
-- The pause screen of the upload was replaced by the shared Dash Games pause panel; the game's own pause key, pause button and auto-pause on hidden tab all go through it
-- The hub card lists it with the save id `coffee`
+- `js/foes.js`: new enemies, obstacles and pickups. `js/actors.js`: original ones.
+- `js/sets.js`: rocket, board, giant clock, bubble, ice
+- `js/scenery.js`: seven worlds and terrain
+- `js/wanda.js`: character rig, poses, faces, transformations
+- `js/fx.js`, `js/hud.js`, `js/audio.js`: effects, interface, synthesized sound
+- `js/dash.js`: pause panel and save files. The hub button is hidden through `solo: true` in `Dash.init`.
+- `sw.js`: offline cache. Add new files to `ASSETS` and raise the cache version.
 
 ## Storage
-- `localStorage` key `wanda.best` holds the best distance and stays the source, as uploaded; the hub progress record lives under `dash:coffee` and only ever raises the best
-- The sound setting is kept in `wanda.muted`
+`localStorage` only: `wanda.best`, `wanda.muted`, `dash:coffee`. Same keys as the original.
 
 ## Status
-Not deployed and not yet playtested. Next step: tune `speedAt`, `hardAt` and `drainAt` in `js/world.js` with real children. Checked in headless Chromium over http: the game boots, the panel and hub flow work, and no request leaves the origin. Not play-tested by a human, and not tested on Safari, iOS or real phones.
+- Not deployed.
+- Scripted bots played nine runs per test round through every set piece without script errors after the last fix.
+- Not played by a child, and not tested on real phones or in Safari.
+- Tuning: `speedAt`, `hardAt`, `drainAt` and the `owed` line in `next()`, all in `js/world.js`.

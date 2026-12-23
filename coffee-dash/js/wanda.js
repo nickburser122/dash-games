@@ -7,6 +7,7 @@ W.Rig = class {
     this.lag = 0;
     this.coil = 0;
     this.belly = 0;
+    this.flat = 0;
     this.blink = 2;
     this.t = 0;
   }
@@ -75,6 +76,13 @@ W.Rig = class {
       }
     }
 
+    if (p.surf && (p.state === 'run' || p.state === 'air')) {
+      const b = s(t * 5);
+      q.hy = -36 + b * 3; q.lean = 0.12 + b * 0.16; q.hr = -b * 0.1;
+      q.fx = 27; q.fy = -5; q.fr = 0; q.gx = -29; q.gy = -4; q.gr = 0;
+      hands(48, -78 + b * 15, -48, -80 - b * 15);
+    }
+
     if (p.slide > 0 && p.state === 'run') {
       const w = s(t * 30) * 2;
       q.hx = -6; q.hy = -17 + w; q.lean = -1.36; q.hdy = -4; q.hdx = 0; q.hr = 1.1;
@@ -91,6 +99,34 @@ W.Rig = class {
       hands(h1[0] + 14, h1[1] - 5, h2[0] + 14, h2[1] - 5);
       q.fx = f1[0] - 28; q.fy = f1[1]; q.fr = f1[2];
       q.gx = f2[0] - 28; q.gy = f2[1]; q.gr = f2[2];
+    }
+
+    if (p.power === 'egg' && (p.state === 'run' || p.state === 'air')) {
+      const f = s(t * (p.state === 'air' ? 38 : 20)) * 22;
+      hands(-34, chestY - 4 + f, -44, chestY + 6 + f);
+      q.hdx = 9 + s(ph * 2) * 7;
+    }
+
+    if (p.power === 'ice' && p.state !== 'wall') {
+      q.hy = -42; q.lean = 0.1; q.hr = -0.1; q.hdy = 0;
+      q.fx = 20; q.fy = -8; q.fr = -0.4; q.gx = -20; q.gy = -4; q.gr = 0.5;
+      hands(34, -92, -34, -76);
+    }
+
+    if (p.state === 'fly') {
+      const b = s(t * 9);
+      q.hx = -8; q.hy = -36 + b * 2; q.lean = p.held ? 0.34 : -0.08; q.hr = p.held ? -0.22 : 0.1;
+      q.fx = 20; q.fy = 2 + b * 3; q.fr = -0.3; q.gx = -26; q.gy = 4; q.gr = 0.5;
+      if (p.held) hands(38, -48, 30, -42);
+      else hands(24, -118 + b * 9, -34, -112 - b * 9);
+    }
+
+    if (p.state === 'plunge') {
+      const w = t * 15;
+      q.hx = -4; q.hy = -58; q.lean = 0.95 + p.tilt * 0.8; q.hdy = -7; q.hr = -0.75;
+      hands(48 + c(w) * 9, -100 + s(w) * 20, 34 + s(w) * 10, -14 + c(w) * 18);
+      q.fx = -44 + s(w) * 9; q.fy = -76 + c(w) * 15; q.fr = 1.3;
+      q.gx = -40 - s(w) * 9; q.gy = -44 - c(w) * 15; q.gr = 1.1;
     }
 
     if (p.state === 'cliff') {
@@ -148,7 +184,7 @@ W.Rig = class {
     const q = this.target(p);
     const k = p.state === 'run' || p.state === 'wall' ? 34 : p.state === 'sleep' ? 11 : 22;
     for (const key in q) this.q[key] = W.damp(this.q[key], q[key], k, dt);
-    const lift = p.state === 'air' ? W.clamp(p.vy / 700, -1, 1.3) : 0;
+    const lift = p.state === 'plunge' ? 1.25 : p.state === 'air' ? W.clamp(p.vy / 700, -1, 1.3) : 0;
     let base = Math.PI + 0.12 + lift;
     if (p.mood === 'sleepy' || p.state === 'title' || p.state === 'sleep') base = Math.PI / 2 + 0.5;
     if (p.state === 'cliff') base = Math.PI / 2 + 0.7;
@@ -163,6 +199,7 @@ W.Rig = class {
     W.spring(this, 'lag', W.clamp(-p.vy / 90, -9, 9) * (p.state === 'air' ? 1 : 0), 240, 11, dt);
     W.spring(this, 'coil', p.power === 'squeeze' ? 1 : 0, 170, 8, dt);
     W.spring(this, 'belly', p.power === 'balloon' ? 1 : 0, 190, 10, dt);
+    W.spring(this, 'flat', p.power === 'flat' && p.gag < 0.4 ? 1 : 0, 260, 11, dt);
     this.blink -= dt;
     if (this.blink < -0.13) this.blink = W.rand(1.1, 3.2);
   }
@@ -173,6 +210,9 @@ W.Rig = class {
       return { skin: n, hair: n, shirt: n, stripe: n, pants: n, boot: n, sock: n, glove: n, bones: true };
     }
     if (p.power === 'torch') return { skin: '#8a6a60', hair: '#f0482e', shirt: '#5b4b4c', stripe: '#46393c', pants: '#3b3135', boot: '#7a5a34', sock: '#c9bba6', glove: '#cbbfae' };
+    if (p.power === 'ice') return { skin: '#b9dff2', hair: '#e58a63', shirt: '#4fb3c9', stripe: '#e8fbff', pants: '#4467ad', boot: '#d9dd9a', sock: '#e8fbff', glove: '#ffffff' };
+    if (p.power === 'egg') return { skin: '#ffcfa3', hair: '#f26a21', shirt: '#ffffff', stripe: '#ffe9c4', pants: '#ffffff', boot: '#ff8a3c', sock: '#ffc93c', glove: '#ffffff' };
+    if (p.power === 'flat') return { skin: '#ffd9a0', hair: '#f26a21', shirt: '#e3a857', stripe: '#fff0a8', pants: '#b97a38', boot: '#ffc93c', sock: '#fff3d6', glove: '#fff3d6' };
     if (p.power === 'balloon') return { skin: '#ffc4b0', hair: '#f26a21', shirt: '#ff7f9f', stripe: '#fff3d6', pants: '#274b8f', boot: '#ffc93c', sock: '#fff3d6', glove: '#ffffff' };
     return { skin: '#ffcfa3', hair: '#f26a21', shirt: '#17a398', stripe: '#fff3d6', pants: '#274b8f', boot: '#ffc93c', sock: '#fff3d6', glove: '#ffffff' };
   }
@@ -188,6 +228,9 @@ W.Rig = class {
       return Object.assign(f, { open: 1.3, pr: 2.8, lx: 1, mouth: p.introT < 0.6 ? 'puff' : 'grin', by: -8 });
     }
     if (p.state === 'cliff') return p.cliffT < 0.38 ? f : Object.assign(f, { open: 1.35, pr: 2.8, lx: 1, ly: p.cliffT > 0.6 ? 6 : 0, mouth: 'wave', by: -8 });
+    if (p.power === 'ice') return Object.assign(f, { open: 1.35, pr: 2.4, lx: Math.sin(t * 5) * 4, mouth: 'teeth', by: -7 });
+    if (p.state === 'fly') return Object.assign(f, { open: 1.2, pr: 4, mouth: p.held ? 'grin' : 'yell', by: -6 });
+    if (p.state === 'plunge') return Object.assign(f, { open: 1.35, pr: 2.8, ly: 4, lx: 2 + p.tilt * 6, mouth: 'yell', by: -8 });
     if (p.dive || p.pfft > 0) return Object.assign(f, { open: 1.35, pr: 2.8, ly: 3, mouth: 'yell', by: -8 });
     if (p.gulp > 0) return Object.assign(f, { open: 0.15, mouth: 'puff', by: -5 });
     if (p.power === 'balloon') return Object.assign(f, { pr: 3.6, mouth: 'puff' });
@@ -323,6 +366,16 @@ W.Rig = class {
       W.rect(c, -13, -4, 26, 8, 3, '#fff3d6', 3);
       c.restore();
     }
+    if (p.power === 'egg') {
+      const b = Math.sin(this.t * 16) * 3;
+      W.wire(c, [-14, -32, -10, -52 + b, 1, -38, 8, -56 + b, 15, -36], 15, W.INK);
+      W.wire(c, [-14, -32, -10, -52 + b, 1, -38, 8, -56 + b, 15, -36], 8, '#f0482e');
+      W.poly(c, [30, -3, 58, 6 + b, 30, 14], '#ffc93c', 4);
+    }
+    if (p.power === 'flat') {
+      W.rect(c, -13, -45, 26, 15, 4, '#fff0a8', 3.5);
+      W.wire(c, [-20, -28, -4, -25, 12, -30], 7, '#b8651f');
+    }
     if (p.state === 'title' || p.state === 'sleep') {
       const b = 0.5 + Math.sin(this.t * 1.8) * 0.5;
       c.globalAlpha = 0.85;
@@ -423,6 +476,7 @@ W.Rig = class {
     const coil = Math.max(0, this.coil), belly = Math.max(0, this.belly);
     c.save();
     c.translate(p.x, p.y);
+    if (p.size && Math.abs(p.size - 1) > 0.01) c.scale(p.size, p.size);
     if (p.wb > 0.01) {
       c.rotate((-Math.PI / 2) * p.wb);
       if (p.state === 'wall' && p.drawSide < 0) c.scale(1, -1);
@@ -434,6 +488,11 @@ W.Rig = class {
     }
     const sq = W.clamp(p.sq, 0.2, 1.9);
     c.scale(0.94 / Math.sqrt(sq) * (1 - coil * 0.16), 0.94 * sq);
+    const flat = W.clamp(this.flat, 0, 1.15);
+    if (flat > 0.02) {
+      c.rotate(p.state === 'air' ? Math.sin(this.t * 9) * 0.22 * flat : 0);
+      c.scale(1 + flat * 0.42, 1 - flat * 0.62);
+    }
     c.lineCap = c.lineJoin = 'round';
 
     const rot = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];

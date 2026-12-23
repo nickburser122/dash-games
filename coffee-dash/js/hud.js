@@ -1,7 +1,9 @@
 W.hud = (() => {
   const POWER = {
-    torch: ['#f0482e', 'torch'], hammer: ['#ffc93c', 'hammer'], squeeze: ['#17a398', 'squeeze'], balloon: ['#ff7f9f', 'balloon'], zap: ['#7fa6e8', 'zap']
+    torch: ['#f0482e', 'torch'], hammer: ['#ffc93c', 'hammer'], squeeze: ['#17a398', 'squeeze'], balloon: ['#ff7f9f', 'balloon'], zap: ['#7fa6e8', 'zap'],
+    flat: ['#e3a857', 'flat'], ice: ['#5fb8e0', 'ice'], egg: ['#f0725c', 'egg']
   };
+  const BOOST = { magnet: '#ff7f9f', giant: '#ffc93c', crew: '#5fe0cf' };
   let shown = 60, bump = 1;
 
   const heart = (c, x, y, s, fill) => {
@@ -32,7 +34,35 @@ W.hud = (() => {
     } else if (k === 'balloon') {
       W.wire(c, [0, 9, 3, 19], 3, W.INK);
       W.ell(c, 0, -4, 12, 14, '#fff3d6', 3.5);
-    } else W.poly(c, [4, -19, -11, 3, -1, 3, -5, 19, 12, -5, 2, -5], '#ffd83d', 3.5);
+    } else if (k === 'flat') {
+      for (let i = 0; i < 3; i++) W.ell(c, 0, 9 - i * 8, 18, 7, i % 2 ? '#fff0a8' : '#f2bd76', 3.5);
+      W.rect(c, -6, -14, 12, 8, 2, '#fff', 3);
+    } else if (k === 'ice') {
+      W.rect(c, -14, -14, 28, 28, 5, '#dff6ff', 3.5);
+      W.wire(c, [-8, 4, -8, -8, 4, -8], 4, '#fff');
+    } else if (k === 'egg') {
+      W.ell(c, 0, 1, 13, 16, '#fff', 3.5);
+      W.wire(c, [-10, 2, -4, -4, 1, 3, 6, -4, 10, 1], 3, W.INK);
+    } else if (k === 'magnet') {
+      c.beginPath();
+      c.moveTo(-10, 14);
+      c.lineTo(-10, -3);
+      c.arc(0, -3, 10, Math.PI, 0);
+      c.lineTo(10, 14);
+      c.strokeStyle = W.INK;
+      c.lineWidth = 14;
+      c.stroke();
+      c.strokeStyle = '#f0482e';
+      c.lineWidth = 7;
+      c.stroke();
+      W.wire(c, [-10, 14, -10, 11], 7, '#fff');
+      W.wire(c, [10, 14, 10, 11], 7, '#fff');
+    } else if (k === 'giant') W.poly(c, [0, -19, 17, -1, 8, -1, 8, 16, -8, 16, -8, -1, -17, -1], '#f0482e', 3.5);
+    else if (k === 'crew') [[-11, 5], [11, 5], [0, -4]].forEach(([x, y]) => {
+      W.ell(c, x, y, 9, 9, '#ffcfa3', 3.5);
+      W.ell(c, x - 2, y - 6, 9, 5, '#f26a21', 3);
+    });
+    else W.poly(c, [4, -19, -11, 3, -1, 3, -5, 19, 12, -5, 2, -5], '#ffd83d', 3.5);
   };
 
   const draw = (c, g) => {
@@ -78,11 +108,38 @@ W.hud = (() => {
       heart(c, x + 11 + i * step, y + 53, (step / 21) * pulse, alive ? '#f0482e' : '#6b4a52');
     }
 
+    g.beanHit = W.damp(g.beanHit || 0, 0, 7, g.rdt);
+    const bw = step * 11;
+    W.rect(c, x + 14, y + 73, bw, 14, 7, '#4b2b2a', 4);
+    if (p.beans) W.rect(c, x + 16, y + 75, Math.max(9, (bw - 4) * p.beans / 25), 10, 5, '#5fe0cf', 0);
+    c.save();
+    c.translate(x + 9, y + 80);
+    c.rotate(0.5);
+    c.scale(1 + g.beanHit * 0.4, 1 + g.beanHit * 0.4);
+    W.ell(c, 0, 0, 9, 12, '#8a4b2c', 3.5);
+    W.wire(c, [1, -8, -2, 0, 1, 8], 2.5, W.INK);
+    c.restore();
+    W.rect(c, x + 14 + bw + 8, y + 69, 21, 19, 4, p.beans > 18 && Math.sin(t * 14) > 0 ? '#ffc93c' : '#17a398', 3.5);
+    W.wire(c, [x + 24.5 + bw + 8, y + 70, x + 24.5 + bw + 8, y + 87], 4, '#ffc93c');
+
+    if (p.boost) {
+      const blink = p.boostT < 2 && Math.sin(t * 16) > 0;
+      c.save();
+      c.translate(44, p.power ? 206 : 134);
+      W.ell(c, 0, 0, 29, 29, blink ? '#fff3d6' : BOOST[p.boost], 4.5);
+      icon(c, p.boost, t);
+      c.beginPath();
+      c.arc(0, 0, 36, -Math.PI / 2, -Math.PI / 2 + (W.TAU * p.boostT) / p.boostMax);
+      c.strokeStyle = '#fff3d6';
+      c.lineWidth = 7;
+      c.stroke();
+      c.restore();
+    }
     if (p.power) {
       const [col, k] = POWER[p.power];
       const blink = p.powT < 2 && Math.sin(t * 16) > 0;
       c.save();
-      c.translate(44, 122);
+      c.translate(44, 134);
       W.ell(c, 0, 0, 29, 29, blink ? '#fff3d6' : col, 4.5);
       icon(c, k, t);
       c.beginPath();
@@ -95,6 +152,31 @@ W.hud = (() => {
     c.restore();
     const narrow = g.vw < 900;
     W.text(c, `${g.meters()} m`, narrow ? g.vw / 2 + 120 : g.vw / 2 + 60, 42 + g.insetY, 36, '#fff3d6');
+  };
+
+  const banner = (c, g) => {
+    const b = g.banner;
+    if (!b) return;
+    const u = b.t, inn = W.out(Math.min(1, u / 0.35)), out = Math.pow(W.clamp((u - 2) / 0.4, 0, 1), 2);
+    const size = Math.min(70, g.vw / 11);
+    c.save();
+    c.translate(g.vw / 2 + (1 - inn) * g.vw - out * g.vw * 1.2, g.vh * 0.32);
+    c.rotate(-0.05 + Math.sin(u * 5) * 0.015);
+    c.font = `${size}px ${W.FONT}`;
+    const w = c.measureText(b.text).width + 90, h = size * 1.5;
+    W.poly(c, [-w / 2 - 34, -h * 0.3, -w / 2 + 30, -h * 0.3, -w / 2 + 30, h * 0.7, -w / 2 - 34, h * 0.7, -w / 2 - 10, h * 0.2], '#c93423', 5);
+    W.poly(c, [w / 2 + 34, -h * 0.3, w / 2 - 30, -h * 0.3, w / 2 - 30, h * 0.7, w / 2 + 34, h * 0.7, w / 2 + 10, h * 0.2], '#c93423', 5);
+    W.rect(c, -w / 2, -h / 2, w, h, 14, '#f0482e', 6);
+    [...b.text].reduce((x, ch, i) => {
+      const cw = c.measureText(ch).width;
+      c.save();
+      c.translate(x + cw / 2, size * 0.06 - Math.abs(Math.sin(u * 7 - i * 0.45)) * 9);
+      W.text(c, ch, 0, 0, size, i % 2 ? '#ffc93c' : '#fff3d6');
+      c.restore();
+      c.font = `${size}px ${W.FONT}`;
+      return x + cw;
+    }, -(w - 90) / 2);
+    c.restore();
   };
 
   const bubble = (c, x, y, dir, t) => {
@@ -178,5 +260,5 @@ W.hud = (() => {
     }
   };
 
-  return { draw, bubble, lids, rush, bars, iris };
+  return { draw, banner, bubble, lids, rush, bars, iris };
 })();

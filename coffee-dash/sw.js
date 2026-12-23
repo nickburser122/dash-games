@@ -1,5 +1,5 @@
-const CACHE='cd-v1';
-const ASSETS=['./','index.html','manifest.webmanifest','css/style.css','js/dash.js','js/util.js','js/audio.js','js/fx.js','js/wanda.js','js/world.js','js/actors.js','js/scenery.js','js/hud.js','js/game.js','fonts/baloo-2.woff2','fonts/luckiest-guy-400.woff2','icons/favicon.svg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
+const CACHE='cd-v2';
+const ASSETS=['./','index.html','manifest.webmanifest','css/style.css','js/dash.js','js/util.js','js/audio.js','js/fx.js','js/wanda.js','js/world.js','js/actors.js','js/foes.js','js/sets.js','js/scenery.js','js/hud.js','js/game.js','fonts/baloo-2.woff2','fonts/luckiest-guy-400.woff2','icons/favicon.svg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 const fresh=r=>fetch(r,{cache:'no-cache'}).then(res=>{
   if(res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp))}
   return res;

@@ -2,6 +2,7 @@ W.audio = (() => {
   let ac = null, master, music, noiseBuf, timer, nextT = 0, step = 0;
   let muted = false;
   let mood = 'ok';
+  let key = 0;
   let playing = false;
   let motif = [0, 2, 1, 3, 2, 1, 0, -1];
 
@@ -108,6 +109,16 @@ W.audio = (() => {
     balloon: () => { tone(170, 760, 0.65, 'sawtooth', 0.08); noise(0.6, 600, 0.12, 'bandpass', 0, 2200); },
     pfft: () => { tone(620, 110, 1, 'sawtooth', 0.12); noise(1, 1500, 0.2, 'bandpass', 0, 280); },
     zap: () => { for (let i = 0; i < 6; i++) tone(W.rand(500, 1900), W.rand(70, 400), 0.08, 'sawtooth', 0.08, i * 0.07); },
+    bean: () => tone(W.pick([1319, 1568, 1760]), 2093, 0.07, 'sine', 0.09),
+    honk: () => { tone(330, 250, 0.13, 'sawtooth', 0.09); tone(300, 215, 0.2, 'sawtooth', 0.1, 0.15); },
+    cluck: () => { tone(620, 940, 0.06, 'square', 0.06); tone(880, 520, 0.09, 'square', 0.06, 0.07); },
+    flat: () => { noise(0.2, 380, 0.5, 'lowpass', 0, 70); wobble(420, 160, 9, 0.7, 0.2); },
+    ice: () => { [2093, 2637, 3136, 2349].forEach((f, i) => tone(f, f * 0.98, 0.16, 'sine', 0.09, i * 0.05)); noise(0.25, 5200, 0.12, 'highpass'); },
+    steal: () => { tone(500, 1500, 0.2, 'triangle', 0.16); [900, 1100, 900, 1100].forEach((f, i) => tone(f, f * 0.8, 0.08, 'square', 0.05, 0.2 + i * 0.09)); },
+    rocket: () => { noise(1.1, 250, 0.45, 'lowpass', 0, 2600); tone(110, 760, 0.9, 'sawtooth', 0.09); },
+    alarm: () => { for (let i = 0; i < 12; i++) tone(i % 2 ? 1568 : 1244, i % 2 ? 1568 : 1244, 0.06, 'square', 0.08, i * 0.065); },
+    stomp: () => { noise(0.12, 200, 0.4, 'lowpass', 0, 50); tone(85, 42, 0.16, 'sine', 0.3); },
+    slip: () => { tone(400, 1900, 0.32, 'sine', 0.2); tone(1700, 180, 0.8, 'sine', 0.18, 0.32); noise(0.35, 400, 0.6, 'lowpass', 1.1, 60); },
     pop: () => { tone(420, 1300, 0.08, 'square', 0.12); noise(0.08, 2600, 0.2); },
     bonk: () => tone(720, 230, 0.16, 'square', 0.12),
     yawn: () => { tone(330, 520, 0.35, 'triangle', 0.15); tone(520, 170, 0.75, 'triangle', 0.15, 0.33); },
@@ -125,14 +136,14 @@ W.audio = (() => {
       return;
     }
     if (nextT < ac.currentTime) nextT = ac.currentTime + 0.02;
-    const bpm = { sleepy: 116, ok: 178, wired: 212, frenzy: 250 }[mood] || 170;
+    const bpm = { sleepy: 116, ok: 178, wired: 212, frenzy: 250, chase: 236 }[mood] || 170;
     const len = 30 / bpm;
     while (nextT < ac.currentTime + 0.14) {
       const [root, dom] = chords[Math.floor(step / 8) % 8];
       const third = root === 45 || root === 50 || root === 43 || root === 48 || root === 53 ? 4 : 3;
       const tones = [0, third, 7, dom ? 10 : 9];
       const beat = step % 8;
-      const shift = mood === 'frenzy' ? 2 : mood === 'sleepy' ? -3 : 0;
+      const shift = key + (mood === 'frenzy' ? 2 : mood === 'sleepy' ? -3 : mood === 'chase' ? -5 : 0);
       if (beat % 2 === 0) {
         const n = root - 12 + (beat % 4 ? 7 : 0) + shift;
         tone(hz(n), hz(n), len * 1.5, 'triangle', 0.32, 0, music, nextT);
@@ -155,6 +166,7 @@ W.audio = (() => {
     init,
     play: name => { if (ac && sfx[name]) sfx[name](); },
     mood: m => { mood = m; },
+    zone: i => { key = [0, -2, 2, 4, -3, 5, 3][i] || 0; },
     music: on => { playing = on; },
     suspend: on => { if (ac) on ? ac.suspend() : ac.resume(); },
     get muted() { return muted; },

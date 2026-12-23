@@ -23,7 +23,7 @@
 <g transform="translate(446 300) rotate(20) scale(.66)">
 <path d="M0 -13 L3.8 -3.8 L13 0 L3.8 3.8 L0 13 L-3.8 3.8 L-13 0 L-3.8 -3.8Z" fill="#ffc93c" stroke="#2b1823" stroke-width="6" stroke-linejoin="round"/>
 </g>
-<!-- Wanda -->
+
 <g transform="translate(222 236) rotate(-5)">
 <ellipse cx="-6" cy="-24" rx="96" ry="90" fill="#f26a21" stroke="#2b1823" stroke-width="13"/>
 <ellipse cx="-80" cy="26" rx="15" ry="19" fill="#ffcfa3" stroke="#2b1823" stroke-width="9"/>
@@ -42,7 +42,7 @@
 <path d="M-8 90 L 8 90 L 8 99 Q 0 103 -8 99Z" fill="#fff"/>
 <ellipse cx="6" cy="114" rx="9" ry="5" fill="#ff7f7f"/>
 </g>
-<!-- mug -->
+
 <g transform="translate(354 366)">
 <ellipse cx="0" cy="60" rx="60" ry="10" fill="#2b1823" opacity=".22"/>
 <path d="M-24 -52 q -14 -20 0 -38 q 12 -16 2 -34" fill="none" stroke="#2b1823" stroke-width="14" stroke-linecap="round"/>
