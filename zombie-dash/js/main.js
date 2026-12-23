@@ -60,7 +60,14 @@ const sfx={
   flap(){tone(420,.24,'sine',.18,1240);noise(.18,.08,800,2400)},
   pulse(){tone(200,.31,'triangle',.31,50);tone(1250,.18,'sine',.13,200);tone(680,.14,'sine',.12,140,.09)},
   biome(){[523,659,784,1046].forEach((f,i)=>tone(f,.26,'triangle',.17,0,i*.065))},
-  burp(){tone(150,.55,'sawtooth',.2,52);tone(98,.5,'square',.09,46,.05);noise(.45,.1,520,140)}
+  burp(){tone(150,.55,'sawtooth',.2,52);tone(98,.5,'square',.09,46,.05);noise(.45,.1,520,140)},
+  whee:i=>tone(480+(i||0)*80,.34,'sine',.12,1500+(i||0)*90),
+  squish(){tone(420,.16,'sine',.2,90);noise(.14,.14,1300,260)},
+  crumble:v=>{noise(.45,.28*(v||1),950,120);tone(82,.32,'sine',.42*(v||1),34)},
+  strike(){noise(.35,.3,4200,420);tone(96,.4,'sine',.5,34);[784,1047,1319,1568].forEach((f,i)=>tone(f,.24,'triangle',.12,0,.1+i*.06))},
+  brawl(){for(let i=0;i<5;i++){noise(.07,.16,1500-i*150,300,i*.09);tone(150+i*30,.07,'square',.05,80,i*.09)}},
+  ow(){tone(760,.5,'triangle',.18,170);tone(540,.45,'sine',.12,120,.04)},
+  beep(){tone(440,.13,'square',.07);tone(554,.13,'square',.05);tone(440,.2,'square',.07,0,.2);tone(554,.2,'square',.05,0,.2)}
 };
 function play(n,a,b){const f=sfx[n];if(f)f(a,b)}
 function music(){

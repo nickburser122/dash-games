@@ -1,9 +1,7 @@
 (function(){
 'use strict';
-var SAVE_PREFIX='dash:',HUB_NAME='dash-hub',APP='dash-games',VER=1,MAXB=65536;
+var SAVE_PREFIX='dash:',APP='dash-games',VER=1,MAXB=65536;
 var cfg=null,panel=null,els={},open=false,noSave=false,lastSave='',hold=false;
-var local=location.protocol==='file:';
-var hubUrl=local?'../index.html':'../';
 
 function ls(){try{return window.localStorage}catch(e){return null}}
 function get(id){
@@ -84,7 +82,6 @@ function importOwn(file){
 function icon(p){return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor">'+p+'</svg>'}
 var IC={
   play:icon('<path d="M8 5v14l11-7z"/>'),
-  home:icon('<path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/>'),
   save:icon('<path d="M12 3v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3zM5 18h14v3H5z"/>'),
   load:icon('<path d="M12 17V6.8L8.4 10.4 7 9l6-6 6 6-1.4 1.4L14 6.8V17zM5 18h14v3H5z" transform="translate(-1 0)"/>'),
   fresh:icon('<path d="M12 5a7 7 0 1 0 6.9 8.2h-2.1A5 5 0 1 1 12 7c1.4 0 2.6.6 3.6 1.5L13 11h7V4l-2.6 2.6A8.9 8.9 0 0 0 12 5z"/>')
@@ -100,9 +97,7 @@ function css(){
 '#dash-panel .big{display:grid;place-items:center;border:6px solid #2a1038;border-radius:50%;padding:0;color:#2a1038;text-decoration:none;box-sizing:border-box}'+
 '#dash-panel .big:active{transform:scale(.92)}'+
 '#dash-go{width:132px;height:132px;background:#8dff5a}'+
-'#dash-hub{width:84px;height:84px;background:#7df9ff}'+
 '#dash-go svg{width:72px;height:72px;margin-left:8px}'+
-'#dash-hub svg{width:44px;height:44px}'+
 '#dash-panel .small{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px 0 12px;border:4px solid #2a1038;border-radius:999px;background:#fff;color:#2a1038;box-sizing:border-box}'+
 '#dash-panel .small:active{transform:scale(.94)}'+
 '#dash-panel .small svg{width:24px;height:24px;flex:none}'+
@@ -111,7 +106,7 @@ function css(){
 '#dash-msg{min-height:1.4em;text-align:center;font-size:17px;text-shadow:0 2px 0 #2a1038}'+
 '#dash-msg.bad{color:#ffb3c1}'+
 '#dash-panel input{display:none}'+
-'@media (max-height:420px){#dash-panel{gap:12px}#dash-go{width:96px;height:96px}#dash-go svg{width:52px;height:52px}#dash-hub{width:64px;height:64px}#dash-hub svg{width:34px;height:34px}#dash-panel .row{gap:20px}}'+
+'@media (max-height:420px){#dash-panel{gap:12px}#dash-go{width:96px;height:96px}#dash-go svg{width:52px;height:52px}#dash-panel .row{gap:20px}}'+
 '@media (prefers-reduced-motion:no-preference){#dash-go{animation:dashpl 1.6s ease-in-out infinite}}'+
 '@keyframes dashpl{50%{transform:scale(1.08)}}';
   document.head.appendChild(s);
@@ -124,8 +119,7 @@ function build(){
   panel.setAttribute('role','dialog');
   panel.setAttribute('aria-label','Paused');
   panel.innerHTML=
-'<div class="row"><button id="dash-go" class="big" type="button" aria-label="Resume game">'+IC.play+'</button>'+
-'<a id="dash-hub" class="big" href="'+hubUrl+'" target="'+HUB_NAME+'" aria-label="Open the game menu in its own tab" title="Menu">'+IC.home+'</a></div>'+
+'<div class="row"><button id="dash-go" class="big" type="button" aria-label="Resume game">'+IC.play+'</button></div>'+
 '<div class="row" id="dash-tools"><button id="dash-save" class="small" type="button">'+IC.save+'<span>Save</span></button>'+
 '<button id="dash-load" class="small" type="button">'+IC.load+'<span>Load</span></button>'+
 '<button id="dash-new" class="small" type="button" hidden>'+IC.fresh+'<span>New</span></button></div>'+
@@ -133,7 +127,6 @@ function build(){
 '<input id="dash-file" type="file" accept="application/json,.json">';
   document.body.appendChild(panel);
   els.go=panel.querySelector('#dash-go');
-  els.hub=panel.querySelector('#dash-hub');
   els.save=panel.querySelector('#dash-save');
   els.load=panel.querySelector('#dash-load');
   els.fresh=panel.querySelector('#dash-new');
@@ -142,7 +135,6 @@ function build(){
   els.fresh.hidden=!(cfg&&cfg.fresh);
   els.save.hidden=els.load.hidden=!(cfg&&cfg.save&&cfg.load);
   els.go.addEventListener('click',function(){api.resume()});
-  els.hub.addEventListener('click',function(){persist()});
   els.save.addEventListener('click',exportOwn);
   els.load.addEventListener('click',function(){els.file.value='';els.file.click()});
   els.file.addEventListener('change',function(){importOwn(els.file.files&&els.file.files[0])});
@@ -234,13 +226,6 @@ var api={
   },
   toggle:function(){if(open)api.resume();else api.pause()},
   isOpen:function(){return open},
-  hub:function(){
-    persist();
-    var w=null;
-    try{w=window.open(hubUrl,HUB_NAME)}catch(e){}
-    if(w){try{w.focus()}catch(e){}}
-    else api.pause();
-  },
   save:persist
 };
 window.Dash=api;
