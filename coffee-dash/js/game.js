@@ -1418,7 +1418,6 @@
 
   Dash.init({
     id: 'coffee',
-    solo: true,
     name: 'Coffee Dash',
     pause: () => setPause(true),
     resume: () => setPause(false),

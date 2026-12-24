@@ -1,4 +1,4 @@
-const PREFIX='rosie-',CACHE=PREFIX+'v7';
+const PREFIX='rosie-',CACHE=PREFIX+'v8';
 const ASSETS=['./','index.html','manifest.webmanifest','js/dash.js','js/art.js','js/game.js','images/icon-192.png','images/icon-512.png','images/apple-touch-icon.png'];
 const fresh=r=>fetch(r,{cache:'no-cache'}).then(res=>{
   if(res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp))}

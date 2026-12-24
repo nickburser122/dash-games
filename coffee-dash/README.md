@@ -54,7 +54,7 @@ Bubble (blocks one hit), Magnet, Giant Wanda, Mini Wandas
 - `js/scenery.js`: seven worlds and terrain
 - `js/wanda.js`: character rig, poses, faces, transformations
 - `js/fx.js`, `js/hud.js`, `js/audio.js`: effects, interface, synthesized sound
-- `js/dash.js`: pause panel and save files. The hub button is hidden through `solo: true` in `Dash.init`.
+- `js/dash.js`: pause panel and save files. The house button opens the games hub in its own tab.
 - `sw.js`: offline cache. Add new files to `ASSETS` and raise the cache version.
 
 ## Storage

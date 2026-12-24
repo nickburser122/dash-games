@@ -4,9 +4,9 @@ A 480×270 pixel auto-runner on a single canvas, scaled with hard pixels. Everyt
 
 ## Files
 
-- `js/dash.js` defines the minimal `Dash` API (`isOpen`, `pause`, `resume`, `toggle`, `init`) used by an embedding games hub to pause the game and restore the saved best score from the `dash:rosie` slot.
+- `js/dash.js` builds the shared pause panel (play, house button to the hub, save, load) and keeps the `dash:rosie` record.
 - `js/art.js` holds the `arcade` painter factory — raster primitives (polygons, stars, palms), the coastline scenery and the illustrated title scene with the animated mascot, lettering and menu — plus `spectacle`, the scripted-sequence painter used by the draw loop.
-- `js/game.js` contains the engine and gameplay: procedural world generation, character rig, synthesized WebAudio sound, collisions, scoring, input, pause overlay and stage flow.
+- `js/game.js` contains the engine and gameplay: procedural world generation, character rig, synthesized WebAudio sound, collisions, scoring, input and stage flow.
 
 ## Controls
 

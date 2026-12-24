@@ -140,7 +140,6 @@ function build(){
   els.msg=panel.querySelector('#dash-msg');
   els.file=panel.querySelector('#dash-file');
   els.fresh.hidden=!(cfg&&cfg.fresh);
-  els.hub.hidden=!!(cfg&&cfg.solo);
   els.save.hidden=els.load.hidden=!(cfg&&cfg.save&&cfg.load);
   els.go.addEventListener('click',function(){api.resume()});
   els.hub.addEventListener('click',function(){persist()});

@@ -792,8 +792,8 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); const r = cv.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height; if (e.pointerType == 'touch') touch = true;
   if (!started && v*H < 36 && u*W > 412) { if (u*W < 446) mute=!mute; else if(document.fullscreenElement) document.exitFullscreen(); else if(cv.requestFullscreen) cv.requestFullscreen(); return; }
-  if (over && u * W < 70 && v * H > H - 30) { started=false; reset(); return; }
-  if (Dash.isOpen()) { if(v*H>168&&v*H<210&&abs(u-.5)<.14){paused=started=false;reset();return} Dash.resume(); wake(); return; }
+  if ((!started || over) && u * W < 70 && v * H > H - 30) { Dash.hub(); return; }
+  if (Dash.isOpen()) { Dash.resume(); wake(); return; }
   if (started && !over && abs(u - .5) < .05 && v < .16) { Dash.pause(); return; }
   if (started && !over && (e.button == 2 || (touch && u < .4 && v < .5))) { ptr[e.pointerId] = 1; fire = true; wake(); }
   else if (started && !over && touch && u < .4) { ptr[e.pointerId] = 2; down = true; p.dn = .15; }
@@ -806,7 +806,7 @@ let last = 0;
 const autoPause = () => { if (started && !over) Dash.pause(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); });
 addEventListener('blur', autoPause);
-function frame(ts) { rt = ts / 1000; const dt = min(.033, (ts - last) / 1000 || 0); last = ts; if (started && !paused) { if (stop > 0) stop -= dt; else update(dt * (slo > 0 ? .35 : 1)); slo -= dt; } draw(); if(paused){B(0,0,W,H,'#100925b8');txt('PAUSED',240,113,38,'#ffe257','center');num('TAP OR SPACE TO RESUME',240,151,10,'#fff','center');num('MENU',240,194,16,'#ff85b0','center')} requestAnimationFrame(frame); }
+function frame(ts) { rt = ts / 1000; const dt = min(.033, (ts - last) / 1000 || 0); last = ts; if (started && !paused) { if (stop > 0) stop -= dt; else update(dt * (slo > 0 ? .35 : 1)); slo -= dt; } draw(); requestAnimationFrame(frame); }
 reset();
 Dash.init({
   id: 'rosie', name: 'Rosie Run',
